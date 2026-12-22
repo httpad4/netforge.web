@@ -318,6 +318,46 @@
     return fmtDate(s);
   }
 
+  // ---------------------------------------------------------------------
+  // Client-side study activity (powers the dashboard's 7-day learning chart)
+  // ---------------------------------------------------------------------
+  const STUDY_KEY = 'nf-study-seconds';
+  const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  function readStudySeconds() {
+    try { return JSON.parse(localStorage.getItem(STUDY_KEY) || '{}') || {}; }
+    catch (err) { return {}; }
+  }
+
+  function localDayKey(d = new Date()) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function trackStudyTick() {
+    if (document.visibilityState !== 'visible') return;
+    const store = readStudySeconds();
+    const key = localDayKey();
+    store[key] = (Number(store[key]) || 0) + 15;
+    try { localStorage.setItem(STUDY_KEY, JSON.stringify(store)); } catch (err) {}
+  }
+
+  function getWeeklyHours() {
+    const store = readStudySeconds();
+    const today = new Date();
+    const mondayOffset = (today.getDay() + 6) % 7;
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - mondayOffset);
+    let hasLocal = false;
+    const hours = WEEKDAYS.map((_, i) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const secs = Number(store[localDayKey(d)]) || 0;
+      if (secs > 0) hasLocal = true;
+      return Math.max(0, Math.round((secs / 3600) * 10) / 10);
+    });
+    return { days: WEEKDAYS, hours, hasLocal };
+  }
+
   window.NetForgeUI = {
     esc,
     toast,
@@ -328,15 +368,14 @@
     fmtDate,
     fmtDateTime,
     relativeTime,
+    getWeeklyHours,
   };
 
   function init() {
-    const theme = (() => {
-      try { return localStorage.getItem('nf-theme'); } catch (err) { return null; }
-    })() || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme', 'light');
     buildShell();
     loadMe();
+    setInterval(trackStudyTick, 15000);
   }
 
   if (document.readyState === 'loading') {
