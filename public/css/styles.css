@@ -805,10 +805,242 @@ tr:last-child td { border-bottom: 0; }
 .certificate .cert-name { font-size: clamp(1.8rem, 5vw, 2.6rem); color: var(--primary); margin: .4rem 0; }
 .certificate .cert-date { color: var(--text-muted); }
 
+/* ---------- Dashboard (reference layout) ---------- */
+
+.dash-grid { display: flex; flex-direction: column; gap: 20px; }
+.dash-main, .dash-rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+@media (min-width: 1024px) {
+  .dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 32%);
+    align-items: start;
+  }
+}
+
+.hero-banner {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+}
+.hero-banner h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 3.2vw, 36px);
+  line-height: 1.15;
+  margin: 0;
+}
+.hero-subtitle { margin: 6px 0 0; font-size: 15px; color: var(--text-primary); }
+.hero-art { width: 160px; height: 120px; flex: none; margin-inline: auto; }
+.hero-art svg { width: 100%; height: 100%; display: block; }
+@media (min-width: 640px) {
+  .hero-banner { padding: 24px 32px; }
+  .hero-art { width: 200px; height: 150px; margin-inline: 0; }
+}
+
+.lesson-callout {
+  background: var(--accent-green-soft);
+  border: 2px solid var(--accent-green);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+}
+.lesson-callout-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lesson-callout-meta { font-size: 14px; color: var(--text-muted); }
+
+.dash-section-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 8px 0 0;
+}
+
+.module-stack { display: flex; flex-direction: column; gap: 12px; }
+.module-row {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+  padding: 12px 16px;
+}
+.module-num {
+  font-family: var(--font-display);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-badge);
+  background: var(--bg-surface);
+  font-size: 20px;
+  font-weight: 700;
+}
+.module-info { flex: 1 1 170px; min-width: 0; }
+.module-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.module-title:hover { color: var(--accent-green); }
+.module-count { font-size: 14px; color: var(--text-muted); }
+.module-meter {
+  width: 120px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+.module-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-green);
+  transition: width .35s ease;
+}
+.module-action { width: 88px; flex: none; }
+.module-action .btn {
+  width: 100%;
+  padding-inline: 6px;
+  font-size: .875rem;
+  white-space: nowrap;
+}
+.module-action .btn-outline-primary { border-width: 2px; }
+
+@media (min-width: 640px) {
+  .module-meter { width: 120px; }
+}
+
+/* Compact badges strip beneath the module stack */
+.badges-strip {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+}
+.badges-strip h2 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+.badges-inline { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-badge);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge-chip .icon { width: 18px; height: 18px; color: var(--accent-green); }
+.badge-chip.locked { color: var(--text-muted); }
+.badge-chip.locked .icon { color: var(--text-muted); }
+
+/* Right utility rail */
+.kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kpi-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  min-width: 0;
+}
+.kpi-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(34px, 3.4vw, 44px);
+  line-height: 1;
+}
+.kpi-label { font-size: 14px; line-height: 1.35; color: var(--text-primary); }
+
+.hours-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  margin: 8px 0 12px;
+}
+.hours-chart {
+  display: flex;
+  align-items: flex-end;
+  height: 150px;
+  gap: 4px;
+  border: 0;
+}
+.hour-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+}
+.hour-value { font-weight: 600; line-height: 1; color: var(--text-primary); }
+.hour-bar {
+  width: 14px;
+  min-height: 4px;
+  border-radius: 999px;
+  background: var(--accent-green);
+  transition: height .35s ease;
+}
+.hour-day { color: var(--text-muted); line-height: 1; }
+
+.practice-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 24px;
+}
+.practice-card h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.practice-prompt { margin: 0 0 4px; font-weight: 600; }
+.practice-hint { font-size: 14px; color: var(--text-muted); margin: 0 0 16px; }
+
+.dash-guest {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 /* ---------- Print ---------- */
 
 @media print {
-  .site-header, .site-footer, .lesson-sidebar, .no-print, .toast-wrap { display: none !important; }
+  .app-frame, .icon-rail, .mobile-topbar, .mobile-tabbar, .shell-auth,
+  .site-footer, .lesson-sidebar, .no-print, .toast-wrap { display: none !important; }
   body { background: #fff; color: #000; }
   .lesson-layout { display: block; }
   .certificate { border-color: #000; box-shadow: none !important; margin: 1rem auto; }
