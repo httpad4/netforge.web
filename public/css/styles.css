@@ -371,10 +371,9 @@ textarea { resize: vertical; min-height: 96px; }
 .module-card .card-icon {
   width: 44px; height: 44px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
-  background: #dcfce7; color: #16304d;
-  border-radius: 10px;
+  background: var(--accent-green-soft); color: var(--text-primary);
+  border-radius: var(--radius-badge);
 }
-[data-theme="dark"] .module-card .card-icon { background: #0d9488; color: #ffffff; }
 .module-card h3 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .module-card h3 a { color: var(--text); text-decoration: none; }
 .module-card h3 a:hover { color: var(--primary-dark); }
@@ -391,8 +390,8 @@ textarea { resize: vertical; min-height: 96px; }
 .feature-link:hover .feature-cta { color: var(--primary-dark); }
 .feature-link .feature-arrow { display: inline-flex; }
 
-.meter { display: block; height: 8px; border-radius: 99px; background: var(--meter-track); overflow: hidden; }
-.meter > span { display: block; height: 100%; border-radius: 99px; background: var(--success); transition: width .4s ease; }
+.meter { display: block; height: 6px; border-radius: 99px; background: var(--meter-track); overflow: hidden; }
+.meter > span { display: block; height: 100%; border-radius: 99px; background: var(--accent-green); transition: width .4s ease; }
 .meter-label { display: flex; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--text); }
 
 .check-badge {
