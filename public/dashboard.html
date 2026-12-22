@@ -4,58 +4,86 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard — NetForge</title>
-  <script>(function(){try{var t=localStorage.getItem('nf-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body data-page="dashboard">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <main id="main" class="container" style="padding-block:1.5rem">
-    <h1>Dashboard</h1>
+  <main id="main">
+    <div class="dash-grid">
+      <div class="dash-main" id="dash-main">
+        <div id="dash-loading" class="empty-state">Loading your progress…</div>
 
-    <div id="guest-state" class="callout callout-info" hidden>
-      <span id="gs-icon"></span>
-      <div>Sign in to track progress, keep a streak, and earn badges. <button type="button" class="btn btn-cta-green btn-sm" data-open-auth>Sign in / Create account</button></div>
-    </div>
-
-    <div id="dash-loading" class="empty-state">Loading your progress…</div>
-
-    <section id="overall" class="card" hidden>
-      <div class="flex-between" style="flex-wrap:wrap;gap:1rem">
-        <div class="progress-hero" style="flex:1;min-width:220px">
-          <span class="percent" id="percent"></span>
+        <div id="guest-state" class="dash-guest" hidden>
           <div>
-            <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Overall course progress">
-              <span id="percent-fill"></span>
+            <h1 style="margin:0;font-size:28px">Welcome to NetForge</h1>
+            <p class="hero-subtitle">Sign in to track progress, keep a streak, and earn badges.</p>
+          </div>
+          <button type="button" class="btn btn-cta-green" data-open-auth aria-haspopup="dialog">Sign in / Create account</button>
+        </div>
+
+        <div id="dash-content" hidden>
+          <header class="hero-banner">
+            <div>
+              <h1>Hello, <span id="hero-name"></span>!</h1>
+              <p class="hero-subtitle" id="hero-subtitle"></p>
             </div>
-            <div class="meter-label"><span id="lessons-done"></span><span id="percent-txt"></span></div>
+            <div class="hero-art" aria-hidden="true">
+              <svg viewBox="0 0 200 150" fill="#fff" stroke="#111" stroke-width="2.5" stroke-linecap="round">
+                <path fill="none" d="M45 45L100 85L160 35M100 85V125M45 45H160"></path>
+                <rect x="20" y="30" width="44" height="30" rx="6"></rect>
+                <rect x="140" y="20" width="40" height="30" rx="6"></rect>
+                <circle cx="100" cy="85" r="22"></circle>
+                <path fill="none" d="M90 82h20m-5-5l5 5-5 5M110 93H90"></path>
+                <rect x="75" y="122" width="50" height="20" rx="5"></rect>
+                <path d="M28 45h6M150 35h6M85 132h6"></path>
+              </svg>
+            </div>
+          </header>
+
+          <section class="lesson-callout" id="active-lesson" aria-label="Active lesson">
+            <div>
+              <div class="lesson-callout-title" id="active-lesson-title"></div>
+              <div class="lesson-callout-meta" id="active-lesson-meta"></div>
+            </div>
+            <a class="btn btn-cta-green" id="active-lesson-btn" href="modules.html">Continue lesson</a>
+          </section>
+
+          <h2 class="dash-section-title">Your modules</h2>
+          <div class="module-stack" id="module-progress-list" aria-live="polite"></div>
+
+          <section class="badges-strip" id="badges-section" aria-label="Your badges">
+            <h2>Your badges</h2>
+            <div class="badges-inline" id="badges-grid" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+
+      <aside class="dash-rail" id="dash-rail" aria-label="Learning summary" hidden>
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <b class="kpi-num" id="kpi-modules">0</b>
+            <span class="kpi-label">modules<br />completed</span>
+          </div>
+          <div class="kpi-card">
+            <b class="kpi-num" id="kpi-lessons">0</b>
+            <span class="kpi-label">lessons<br />done</span>
           </div>
         </div>
-        <div class="stat-grid" style="flex:2;min-width:260px">
-          <div class="stat"><span class="stat-icon" id="s1i"></span><div><div class="stat-value" id="s1v"></div><div class="stat-label">Lessons completed</div></div></div>
-          <div class="stat"><span class="stat-icon" id="s2i"></span><div><div class="stat-value" id="s2v"></div><div class="stat-label">Modules complete</div></div></div>
-          <div class="stat"><span class="stat-icon" id="s3i"></span><div><div class="stat-value" id="s3v"></div><div class="stat-label">Day streak</div></div></div>
-          <div class="stat"><span class="stat-icon" id="s4i"></span><div><div class="stat-value" id="s4v"></div><div class="stat-label">Badges earned</div></div></div>
-        </div>
-      </div>
-    </section>
 
-    <section id="continue-row" class="grid grid-cards mt-2" style="grid-template-columns:1fr">
-      <div class="card" id="continue-card" hidden>
-        <h2 style="display:flex;gap:.5rem;align-items:center">Continue where you left off</h2>
-        <div id="continue-body"></div>
-      </div>
-    </section>
+        <section aria-label="Learning hours">
+          <h2 class="hours-title">Learning hours</h2>
+          <div class="hours-chart" id="hours-chart"></div>
+        </section>
 
-    <section class="card mt-2">
-      <h2 style="display:flex;gap:.5rem;align-items:center">Your badges</h2>
-      <div class="badge-grid mt-1" id="badges-grid" aria-live="polite"></div>
-    </section>
-
-    <section class="card mt-2">
-      <h2 style="display:flex;gap:.5rem;align-items:center">Modules</h2>
-      <div class="grid grid-cards mt-1" id="module-progress-list" aria-live="polite"></div>
-    </section>
+        <section class="practice-card">
+          <h2>Practice subnetting</h2>
+          <p class="practice-prompt">How many usable hosts are in a /27?</p>
+          <p class="practice-hint">Try it, then check in the calculator.</p>
+          <a class="btn btn-cta-green" href="lesson.html?slug=subnet-calculator-lab">Open the lab</a>
+        </section>
+      </aside>
+    </div>
   </main>
 
   <footer class="site-footer">
