@@ -52,18 +52,16 @@
       else document.addEventListener('nf:authchange', check, { once: true });
     });
 
-    $('#gs-icon') && $('#gs-icon').classList.remove('icon');
-    if (!$('#gs-icon')) { /* noop */ }
-    const guest = $('#guest-state');
     const loading = $('#dash-loading');
+    const guest = $('#guest-state');
+    const content = $('#dash-content');
+    const rail = $('#dash-rail');
+
     guest.hidden = !!me;
     if (!me) {
-      const gs = $('#gs-icon');
-      if (gs) gs.innerHTML = icon('info');
-      loading.innerText = '';
-      ['#overall', '#continue-card'].forEach((s) => $(s).hidden = true);
-      $('#badges-grid').innerHTML = `<p class="muted">Badges show here once you create an account.</p>`;
-      $('#module-progress-list').innerHTML = ``;
+      loading.hidden = true;
+      content.hidden = true;
+      rail.hidden = true;
       return;
     }
 
@@ -71,72 +69,94 @@
     try {
       data = await window.NetForgeApi.apiGet('/progress');
     } catch (err) {
-      loading.innerHTML = `<div class="callout callout-danger mt-2"><span>${icon('alert')}</span><div>Could not load progress: ${esc(err.message)}</div></div>`;
+      loading.innerHTML = `<div class="callout callout-danger"><span>${icon('alert')}</span><div>Could not load progress: ${esc(err.message)}</div></div>`;
       return;
     }
     loading.hidden = true;
-    $('#overall').hidden = false;
+    content.hidden = false;
+    rail.hidden = false;
 
     const o = data.overall;
-    $('#percent').textContent = `${o.percent}%`;
-    $('#percent-fill').style.width = `${o.percent}%`;
-    $('#lessons-done').textContent = `${o.completedLessons} of ${o.totalLessons} lessons`;
-    $('#percent-txt').textContent = `${o.percent}%`;
+    const modules = data.modules || [];
+    const cont = data.continueLesson;
+    const completedModules = modules.filter((m) => m.isComplete).length;
 
-    const completedModules = data.modules.filter((m) => m.isComplete).length;
-    $('#s1v').textContent = o.completedLessons;
-    $('#s1i').innerHTML = icon('book');
-    $('#s2v').textContent = `${completedModules}/${data.modules.length}`;
-    $('#s2i').innerHTML = icon('layers');
-    $('#s3v').textContent = String(data.streak.current || 0);
-    $('#s3i').innerHTML = icon('flame');
-    $('#s4v').textContent = String(data.badges.length);
-    $('#s4i').innerHTML = icon('trophy');
-
-    // Continue card
-    const cont = $('#continue-card');
-    cont.hidden = false;
+    // Hero greeting + dynamic progress subtitle
+    $('#hero-name').textContent = me.display_name || me.username;
+    const currentIndex = cont
+      ? modules.findIndex((m) => m.slug === cont.module_slug)
+      : modules.findIndex((m) => !m.isComplete);
+    let subtitle;
     if (o.isComplete) {
-      $('#continue-body').innerHTML = `
-        <div class="callout callout-success mb-0"><span>${icon('trophy')}</span>
-          <div><strong>Course complete.</strong> You finished every lesson.
-          <a class="btn btn-primary btn-sm mt-1" href="certificate.html">View your certificate ${icon('arrowRight')}</a></div>
-        </div>`;
-    } else if (data.continueLesson) {
-      const c = data.continueLesson;
-      $('#continue-body').innerHTML = `
-        <p class="muted mb-1">${esc(c.module_title)}</p>
-        <h3 class="mb-1" style="margin:0">${esc(c.title)}</h3>
-        <a class="btn btn-cta-green mt-1" href="lesson.html?slug=${encodeURIComponent(c.lesson_slug)}">Resume lesson ${icon('arrowRight')}</a>`;
+      subtitle = "You've finished every lesson in the course — nice work!";
+    } else if (currentIndex >= 0) {
+      const m = modules[currentIndex];
+      const remaining = Math.max(1, m.totalLessons - m.completedLessons);
+      subtitle = `You're ${plural(remaining, 'lesson')} from finishing Module ${currentIndex + 1}: ${m.title}.`;
     } else {
-      $('#continue-body').innerHTML = `<p class="muted mb-0">No lessons started yet. <a href="modules.html">Pick your first module</a>.</p>`;
+      subtitle = `${plural(o.completedLessons, 'lesson')} completed so far. Keep going!`;
+    }
+    $('#hero-subtitle').textContent = subtitle;
+
+    // Active lesson callout
+    const calloutTitle = $('#active-lesson-title');
+    const calloutMeta = $('#active-lesson-meta');
+    const calloutBtn = $('#active-lesson-btn');
+    if (o.isComplete) {
+      calloutTitle.textContent = 'Course complete';
+      calloutMeta.textContent = 'You finished every lesson.';
+      calloutBtn.textContent = 'View certificate';
+      calloutBtn.setAttribute('href', 'certificate.html');
+    } else {
+      const current = currentIndex >= 0 ? modules[currentIndex] : modules[0];
+      const lessonNo = current ? Math.min(current.totalLessons, current.completedLessons + 1) : 1;
+      calloutTitle.textContent = current ? current.title : 'Start learning';
+      calloutMeta.textContent = current ? `Lesson ${lessonNo} of ${current.totalLessons}` : '';
+      calloutBtn.textContent = 'Continue lesson';
+      const slug = (cont && current && cont.module_slug === current.slug && cont.lesson_slug)
+        ? cont.lesson_slug
+        : (current && current.firstLessonSlug);
+      calloutBtn.setAttribute('href', LESSON_URL(slug));
     }
 
-    // Badges
-    const bcat = await window.NetForgeApi.apiGet('/badges');
-    $('#badges-grid').innerHTML = bcat.badges.map((b) => {
-      const earned = data.badges.some((eb) => eb.code === b.code);
-      const earnedAt = data.badges.find((eb) => eb.code === b.code);
-      return `
-        <div class="badge-card ${earned ? 'earned' : 'locked'}">
-          <span class="badge-tile">${icon(b.icon)}</span>
-          <div class="b-title">${esc(b.title)}</div>
-          <p class="b-desc">${esc(b.description)}</p>
-          <span class="hint">${earned ? `Earned ${window.NetForgeUI.fmtDate(earnedAt.earned_at)}` : 'Locked'}</span>
-        </div>`;
+    // Your modules stack
+    $('#module-progress-list').innerHTML = modules.map((m, i) => {
+      const pct = m.totalLessons ? Math.round((m.completedLessons / m.totalLessons) * 100) : 0;
+      const inProgress = !m.isComplete && m.completedLessons > 0;
+      const action = m.isComplete ? 'Review' : inProgress ? 'Continue' : 'Start';
+      const btnClass = inProgress ? 'btn btn-cta-green' : 'btn btn-outline-primary';
+      const slug = (inProgress && cont && cont.module_slug === m.slug && cont.lesson_slug)
+        ? cont.lesson_slug
+        : m.firstLessonSlug;
+      return `<div class="module-row">
+        <b class="module-num" aria-hidden="true">${i + 1}</b>
+        <div class="module-info">
+          <a class="module-title" href="${LESSON_URL(m.firstLessonSlug)}">${esc(m.title)}</a>
+          <div class="module-count">${m.completedLessons} of ${m.totalLessons} lessons</div>
+        </div>
+        <div class="module-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(m.title)} progress"><span style="width:${pct}%"></span></div>
+        <div class="module-action"><a class="${btnClass}" href="${LESSON_URL(slug)}" aria-label="${action} ${esc(m.title)}">${action}</a></div>
+      </div>`;
     }).join('');
 
-    // Module progress cards
-    $('#module-progress-list').innerHTML = data.modules.map((m) => {
-      const pct = m.totalLessons ? Math.round((m.completedLessons / m.totalLessons) * 100) : 0;
-      return `
-        <div class="card module-card">
-          <h3 style="margin:0"><a href="lesson.html?slug=${encodeURIComponent(m.firstLessonSlug || m.slug)}">${esc(m.title)}</a></h3>
-          ${m.isComplete ? `<span class="badge-pill done">${icon('check')} Complete</span>` : ''}
-          <div class="meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(m.title)} progress"><span style="width:${pct}%"></span></div>
-          <div class="meter-label"><span>${m.completedLessons} of ${m.totalLessons}</span><span>${pct}%</span></div>
-        </div>`;
-    }).join('');
+    // KPI cards
+    $('#kpi-modules').textContent = completedModules;
+    $('#kpi-lessons').textContent = o.completedLessons;
+
+    // 7-day learning hours chart
+    renderHours(data);
+
+    // Badges strip (preserves gamification state)
+    try {
+      const bcat = await window.NetForgeApi.apiGet('/modules/badges');
+      $('#badges-grid').innerHTML = bcat.badges.map((b) => {
+        const earned = data.badges.find((eb) => eb.code === b.code);
+        const detail = earned ? `Earned ${window.NetForgeUI.fmtDate(earned.earned_at)}` : b.description;
+        return `<span class="badge-chip ${earned ? 'earned' : 'locked'}" title="${esc(detail)}">${icon(b.icon)}${esc(b.title)}</span>`;
+      }).join('');
+    } catch (err) {
+      $('#badges-grid').innerHTML = `<span class="hint">Badges unavailable right now.</span>`;
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
