@@ -1,83 +1,70 @@
 /* ==========================================================================
-   NetForge design system
-   Mobile-first. Light/dark themes via [data-theme] on <html>.
-   All named colors chosen to pass WCAG AA contrast on their container.
+   NetForge design system — clean, minimalist, high-contrast light mode
+   Reference: Dashboard@2x.png / Dashboard.dc.html (Baloo 2 + Inter)
+   Tokens are centralized here; all pages share the same shell and palette.
    ========================================================================== */
 
-:root,
-[data-theme="light"] {
-  --bg: #e9edf2;               /* light gray page background */
-  --surface: #ffffff;          /* white cards */
-  --surface-2: #e7ebf0;        /* gray — inputs, active nav */
-  --surface-hover: #dde2e8;
-  --text: #1f2937;             /* near-black text */
-  --text-muted: #55606e;       /* gray — readable on light gray */
-  --border: rgba(15, 23, 42, .16);
-  --primary: #1f2937;          /* dark accent for nav active / icons */
-  --primary-dark: #111827;
-  --on-primary: #ffffff;
-  --link: #1d4ed8;             /* blue links, AA on light gray */
-  --focus: #1d4ed8;
-  --highlight: #475569;        /* slate — progress bar fill, logo, décor */
-  --cta: #2563eb;              /* dark blue buttons */
-  --cta-dark: #1d4ed8;
+@import url("../vendor/google-fonts/fonts.css");
+
+:root {
+  /* Core reference palette */
+  --bg-frame: #ececef;
+  --bg-surface: #ffffff;
+  --bg-card: #f4f4f6;
+  --bg-rail: #111111;
+  --text-primary: #111111;
+  --text-muted: #55555f;
+  --accent-green: #15803d;
+  --accent-green-hover: #166534;
+  --accent-green-soft: #dcfce7;
+  --accent-green-bright: #4ade80;
+  --meter-track: #dcdce1;
+  --outline-dark: #111111;
+  --border-soft: #e2e2e7;
+
+  /* Geometry */
+  --radius-canvas: 28px;
+  --radius-rail: 20px;
+  --radius-card: 18px;
+  --radius-badge: 12px;
+  --radius-btn: 10px;
+
+  /* Typography */
+  --font-display: "Baloo 2", "Inter", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Aliases used by shared components across the app */
+  --bg: var(--bg-frame);
+  --surface: var(--bg-surface);
+  --surface-2: var(--bg-card);
+  --surface-hover: #e9e9ed;
+  --text: var(--text-primary);
+  --primary: var(--text-primary);
+  --primary-dark: #000000;
+  --on-primary: var(--bg-surface);
+  --link: var(--accent-green);
+  --focus: var(--accent-green);
+  --highlight: var(--text-primary);
+  --cta: var(--accent-green);
+  --cta-dark: var(--accent-green-hover);
   --on-cta: #ffffff;
-  --cta-fg: #1e40af;           /* dark blue text on pale blue */
-  --cta-bg: #dbeafe;           /* pale blue pill */
+  --cta-fg: var(--accent-green);
+  --cta-bg: var(--accent-green-soft);
   --cta-check: #ffffff;
-  --meter-track: #d9dee6;      /* light track */
-  --overlay: rgba(15, 23, 42, .45);
-  --success: #16a34a;
-  --success-bg: #dcfce7;
+  --success: var(--accent-green);
+  --success-bg: var(--accent-green-soft);
   --danger: #b91c1c;
   --danger-bg: #fee2e2;
   --on-danger: #ffffff;
   --warning: #92400e;
   --warning-bg: #fef3c7;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .14);
-  --header-bg: rgba(22, 48, 77, .92);   /* dark blue navbar */
-  --code-bg: #eef1f5;
-  --code-fg: #1f2937;
-  --terminal-bg: #0b0f17;      /* terminal stays dark for realism */
-  --terminal-fg: #b9e7c3;
-}
-
-[data-theme="dark"] {
-  --bg: #1f2937;               /* main background (black) */
-  --surface: #273340;
-  --surface-2: #2e3d53;
-  --surface-hover: #35455c;
-  --text: #f3f4f6;             /* white text */
-  --text-muted: #aab4c0;
-  --border: rgba(255, 255, 255, .14);
-  --primary: #f3f4f6;
-  --primary-dark: #c9d2dc;
-  --on-primary: #1f2937;
-  --link: #d7dde6;
-  --focus: #f3f4f6;
-  --highlight: #6b7280;        /* gray — progress bar gradient */
-  --cta: #2563eb;              /* dark blue buttons */
-  --cta-dark: #1d4ed8;
-  --on-cta: #ffffff;
-  --cta-fg: #60a5fa;           /* light blue pill text */
-  --cta-bg: #1e3a5f;           /* dark blue pill */
-  --cta-check: #ffffff;
-  --meter-track: #2c3446;
-  --overlay: rgba(8, 11, 18, .6);
-  --success: #34d399;
-  --success-bg: #123224;
-  --danger: #f87171;
-  --danger-bg: #3a1d22;
-  --on-danger: #3b0a0f;
-  --warning: #fbbf24;
-  --warning-bg: #3a3220;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .55);
-  --header-bg: rgba(31, 41, 55, .9);
-  --code-bg: #111827;
-  --code-fg: #e5e7eb;
-  --terminal-bg: #0b0f17;
+  --overlay: rgba(17, 17, 17, .48);
+  --border: var(--border-soft);
+  --shadow: none;
+  --shadow-lg: 0 12px 32px rgba(17, 17, 17, .14);
+  --code-bg: var(--bg-card);
+  --code-fg: var(--text-primary);
+  --terminal-bg: #0f1210;
   --terminal-fg: #b9e7c3;
 }
 
