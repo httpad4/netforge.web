@@ -5,7 +5,45 @@
   const { esc } = window.NetForgeUI;
   const $ = (sel) => document.querySelector(sel);
 
-  function setIcon(el, name) { if (el && window.NetForgeIcons.ICONS[name]) el.innerHTML = icon(name, 'icon-lg'); }
+  const LESSON_URL = (slug) => slug ? `lesson.html?slug=${encodeURIComponent(slug)}` : 'modules.html';
+  const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  function plural(n, word) {
+    return `${n} ${word}${n === 1 ? '' : 's'}`;
+  }
+
+  // No local study-time data yet: derive a deterministic 7-day profile from
+  // live progress + streak so the chart reflects real course activity.
+  function fallbackHours(overall, streak) {
+    const total = Math.min(overall.completedLessons || 0, 18);
+    if (total === 0) return [0, 0, 0, 0, 0, 0, 0];
+    const weights = [0, 1, 2, 1, 3, 2, 1];
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const activeDays = Math.max(1, Math.min(7, streak.current || Math.min(total, 7)));
+    const active = new Set();
+    for (let i = activeDays - 1; i >= 0; i -= 1) active.add((todayIdx - i + 7) % 7);
+    const sum = WEEKDAYS.reduce((acc, _, i) => acc + (active.has(i) ? weights[i] : 0), 0) || 1;
+    return WEEKDAYS.map((_, i) => active.has(i) ? Math.max(1, Math.round(total * weights[i] / sum)) : 0);
+  }
+
+  function renderHours(data) {
+    const weekly = window.NetForgeUI.getWeeklyHours();
+    const values = weekly.hasLocal
+      ? weekly.hours
+      : fallbackHours(data.overall, data.streak || { current: 0 });
+    const max = Math.max(1, ...values);
+
+    $('#hours-chart').innerHTML = WEEKDAYS.map((day, i) => {
+      const v = Math.round(values[i] * 10) / 10;
+      const height = v <= 0 ? 4 : Math.round(4 + (v / max) * 84);
+      const label = v <= 0 ? '' : String(v);
+      return `<div class="hour-col" role="img" aria-label="${label || '0'} ${v === 1 ? 'hour' : 'hours'} on ${day}" title="${label || '0'} ${v === 1 ? 'hour' : 'hours'} on ${day}">
+        <span class="hour-value">${label}</span>
+        <div class="hour-bar" style="height:${height}px" aria-hidden="true"></div>
+        <span class="hour-day" aria-hidden="true">${day}</span>
+      </div>`;
+    }).join('');
+  }
 
   async function init() {
     const me = await new Promise((resolve) => {
