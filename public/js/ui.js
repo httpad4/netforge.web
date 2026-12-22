@@ -1,15 +1,16 @@
 'use strict';
 
-/* Shared page shell: header/nav, theme toggle, auth modal, toasts, helpers. */
+/* Shared page shell: floating icon rail, mobile tab bar, auth modal, toasts, helpers. */
 
 (function () {
   const { icon } = window.NetForgeIcons;
 
-  const NAV_LINKS = [
-    { href: 'index.html', label: 'Home' },
-    { href: 'dashboard.html', label: 'Dashboard' },
-    { href: 'modules.html', label: 'Modules' },
-    { href: 'glossary.html', label: 'Glossary' },
+  const NAV_ITEMS = [
+    { href: 'index.html', label: 'Home', icon: 'home', page: 'index' },
+    { href: 'dashboard.html', label: 'Dashboard', icon: 'grid', page: 'dashboard' },
+    { href: 'modules.html', label: 'Modules', icon: 'layers', page: 'modules' },
+    { href: 'lesson.html?slug=subnet-calculator-lab', label: 'Labs', icon: 'terminal', page: 'labs' },
+    { href: 'glossary.html', label: 'Glossary', icon: 'dictionary', page: 'glossary' },
   ];
 
   function esc(str) {
@@ -26,58 +27,90 @@
   }
 
   function renderAuthNav(container, user) {
+    if (!container) return;
     if (!user) {
-      container.innerHTML = `<button type="button" class="btn btn-cta-green btn-sm" data-open-auth aria-haspopup="dialog">${icon('user')} Sign in / Create account</button>`;
+      container.innerHTML = `<button type="button" class="btn btn-cta-green btn-sm" data-open-auth aria-haspopup="dialog" aria-label="Sign in or create account" title="Sign in or create account">${icon('user')} <span class="btn-auth-label">Sign in</span></button>`;
       return;
     }
+    const name = esc(user.display_name || user.username);
     container.innerHTML = `
-      <span class="btn btn-cta-green btn-sm signed-in-pill" aria-hidden="true">${icon('check')} Signed in</span>
-      <a class="user-chip" href="profile.html" aria-label="View your profile">${icon('user')} <span>${esc(user.display_name || user.username)}</span></a>
-      <button type="button" class="btn btn-ghost btn-sm" data-signout>${icon('logout')} Sign out</button>`;
+      <a class="user-chip" href="profile.html" aria-label="View your profile" title="${name}">${icon('user')} <span class="btn-auth-label">${name}</span></a>
+      <button type="button" class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${icon('logout')}</button>`;
     container.querySelector('[data-signout]').addEventListener('click', async () => {
       try { await window.NetForgeApi.apiPost('/auth/logout'); } catch (err) {}
       window.location.href = '/index.html';
     });
   }
 
+  function activePage() {
+    const page = currentPage();
+    if (page === 'lesson' || page === 'labs') return 'labs';
+    if (page === 'profile' || page === 'certificate') return 'dashboard';
+    return page;
+  }
+
   function buildShell() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const header = document.createElement('header');
-    header.className = 'site-header';
-    header.innerHTML = `
-      <div class="container header-inner">
-        <a class="brand" href="index.html" aria-label="NetForge home page">
-          ${icon('logo', 'brand-logo')} <span class="brand-name">Net<span class="brand-accent">Forge</span></span>
-        </a>
-        <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-          ${icon('menu')}
-        </button>
-        <nav class="site-nav" id="site-nav" aria-label="Primary">
-          ${NAV_LINKS.map((l) => `<a href="${l.href}"${l.href.slice(0, -5) === currentPage() ? ' class="active" aria-current="page"' : ''}>${l.label}</a>`).join('')}
-          <a href="admin.html" class="admin-link"${window.NetForgeAuth && window.NetForgeAuth.user && window.NetForgeAuth.user.is_admin ? '' : ' hidden'}>Admin</a>
-          <div class="nav-auth" id="nav-auth"></div>
-        </nav>
-        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme">${icon(isDark ? 'sun' : 'moon')}</button>
-      </div>`;
+    const active = activePage();
+    const isAdmin = !!(window.NetForgeAuth && window.NetForgeAuth.user && window.NetForgeAuth.user.is_admin);
+
+    const frame = document.createElement('div');
+    frame.className = 'app-frame';
+    const canvas = document.createElement('div');
+    canvas.className = 'app-canvas';
+    frame.appendChild(canvas);
+
+    const brandHTML = `<a class="brand-mark" href="index.html" aria-label="NetForge home">N<span class="brand-dot">.</span></a>`;
+
+    const rail = document.createElement('nav');
+    rail.className = 'icon-rail';
+    rail.setAttribute('aria-label', 'Primary');
+    const railAuth = document.createElement('div');
+    railAuth.className = 'shell-auth rail-auth';
+
+    rail.innerHTML = brandHTML + NAV_ITEMS.map((item) => {
+      const on = item.page === active;
+      return `<a class="rail-link${on ? ' active' : ''}" href="${item.href}" aria-label="${item.label}" title="${item.label}"${on ? ' aria-current="page"' : ''}>${icon(item.icon)}</a>`;
+    }).join('');
+    rail.append(railAuth);
+    const railAdmin = document.createElement('a');
+    railAdmin.href = 'admin.html';
+    railAdmin.className = 'rail-link admin-link';
+    railAdmin.setAttribute('aria-label', 'Admin');
+    railAdmin.title = 'Admin';
+    railAdmin.hidden = !isAdmin;
+    railAdmin.innerHTML = icon('shield');
+    rail.appendChild(railAdmin);
+
+    const mobileBar = document.createElement('div');
+    mobileBar.className = 'mobile-topbar';
+    mobileBar.innerHTML = brandHTML + `<a href="admin.html" class="icon-btn admin-link" aria-label="Admin" title="Admin"${isAdmin ? '' : ' hidden'}>${icon('shield')}</a>`;
+
+    const auth = document.createElement('div');
+    auth.className = 'shell-auth';
+    auth.id = 'nav-auth';
+
+    const content = document.createElement('div');
+    content.className = 'app-content';
+
+    canvas.append(rail, mobileBar, auth, content);
+
+    // Move existing page content into the shared canvas (keeps all DOM hooks).
+    const main = document.querySelector('#main');
+    if (main) content.appendChild(main);
+    const footer = document.querySelector('.site-footer');
+    if (footer) content.appendChild(footer);
 
     const skip = document.querySelector('.skip-link');
-    if (skip) { skip.after(header); } else { document.body.prepend(header); }
+    if (skip) { skip.after(frame); } else { document.body.prepend(frame); }
 
-    const nav = header.querySelector('#site-nav');
-    const toggle = header.querySelector('#nav-toggle');
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      toggle.innerHTML = icon(open ? 'close' : 'menu');
-    });
-
-    header.querySelector('#theme-toggle').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem('nf-theme', next); } catch (err) {}
-      header.querySelector('#theme-toggle').innerHTML = icon(next === 'dark' ? 'sun' : 'moon');
-    });
+    const tabbar = document.createElement('nav');
+    tabbar.className = 'mobile-tabbar';
+    tabbar.setAttribute('aria-label', 'Primary mobile');
+    tabbar.innerHTML = NAV_ITEMS.map((item) => {
+      const on = item.page === active;
+      return `<a href="${item.href}"${on ? ' class="active" aria-current="page"' : ''}>${icon(item.icon)}<span>${item.label}</span></a>`;
+    }).join('');
+    document.body.appendChild(tabbar);
   }
 
   function toast(message, type = 'info') {
@@ -270,10 +303,10 @@
     } catch (err) {
       window.NetForgeAuth = { user: null, loaded: true };
     }
-    const container = document.querySelector('#nav-auth');
-    if (container) renderAuthNav(container, window.NetForgeAuth.user);
-    const adminLink = document.querySelector('.admin-link');
-    if (adminLink && window.NetForgeAuth.user && window.NetForgeAuth.user.is_admin) adminLink.hidden = false;
+    renderAuthNav(document.querySelector('#nav-auth'), window.NetForgeAuth.user);
+    renderAuthNav(document.querySelector('.rail-auth'), window.NetForgeAuth.user);
+    const isAdmin = !!(window.NetForgeAuth.user && window.NetForgeAuth.user.is_admin);
+    document.querySelectorAll('.admin-link').forEach((el) => { el.hidden = !isAdmin; });
     document.dispatchEvent(new CustomEvent('nf:authchange'));
   }
 
