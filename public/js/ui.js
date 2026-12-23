@@ -391,6 +391,149 @@
     return { days: WEEKDAYS, hours, hasLocal };
   }
 
+  // ---------------------------------------------------------------------
+  // Loading overlay (full-screen, reusable)
+  // ---------------------------------------------------------------------
+  let loaderEl = null;
+  let loaderHideTimer = null;
+  let loaderSafetyTimer = null;
+  let loaderReady = false;
+  let loaderMinElapsed = false;
+
+  function loaderMarkup() {
+    return `
+      <div class="nf-loader__bg" aria-hidden="true">
+        <svg class="nf-loader__topo nf-loader__topo--tr" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M34 52h72l34 34 58-58h64" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M140 86l38 38h70M106 52v56l34 44M242 28v44l-32 32" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="34" cy="52" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="106" cy="52" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="140" cy="86" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="198" cy="28" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="262" cy="28" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="242" cy="72" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="210" cy="104" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="248" cy="124" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="178" cy="124" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="140" cy="152" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="106" cy="108" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <svg class="nf-loader__topo nf-loader__topo--bl" viewBox="0 0 320 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 210h70l40-40 52 52h78" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M150 170l-34-34H58M202 222l34-34v-52M110 210v-44" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="40" cy="210" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="110" cy="210" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="110" cy="166" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="150" cy="170" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="116" cy="136" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="58" cy="136" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="202" cy="222" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="236" cy="188" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="236" cy="136" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="280" cy="222" r="4.5" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="nf-loader__center" role="status" aria-live="polite" aria-atomic="true">
+        <div class="nf-loader__badge" aria-hidden="true">
+          <span class="nf-loader__badge-n">N</span><span class="nf-loader__badge-dot">.</span>
+        </div>
+        <div class="nf-loader__wordmark">NetForge</div>
+        <div class="nf-loader__spinner" aria-hidden="true">
+          <svg class="nf-loader__ring" viewBox="0 0 72 72" focusable="false">
+            <circle class="nf-loader__ring-track" cx="36" cy="36" r="31"></circle>
+            <circle class="nf-loader__ring-arc" cx="36" cy="36" r="31"></circle>
+          </svg>
+          <svg class="nf-loader__node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <circle cx="6" cy="6" r="2.2" fill="currentColor" stroke="none"></circle>
+            <circle cx="18" cy="7" r="2.2" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="18" r="2.2" fill="currentColor" stroke="none"></circle>
+            <path d="M8 7.2 10.2 15.8M15.9 8.9 13.7 15.8M8.2 6.3l7.6.6"></path>
+          </svg>
+        </div>
+        <p class="nf-loader__status" id="nf-loader-status">Initializing network modules...</p>
+        <div class="nf-loader__bar" aria-hidden="true"><span class="nf-loader__bar-fill"></span></div>
+        <p class="nf-loader__sub" id="nf-loader-sub">Syncing module progress &bull; Preparing interactive labs</p>
+      </div>`;
+  }
+
+  function ensureLoader() {
+    if (loaderEl && document.body.contains(loaderEl)) return loaderEl;
+    loaderEl = document.getElementById('nf-loader');
+    if (!loaderEl) {
+      loaderEl = document.createElement('div');
+      loaderEl.id = 'nf-loader';
+      loaderEl.className = 'nf-loader';
+      loaderEl.innerHTML = loaderMarkup();
+      // Insert as first element so it covers immediately.
+      const parent = document.body || document.documentElement;
+      parent.insertBefore(loaderEl, parent.firstChild);
+    }
+    return loaderEl;
+  }
+
+  function showLoader(statusText, subText) {
+    const el = ensureLoader();
+    if (statusText) setLoaderStatus(statusText, subText);
+    else if (subText) setLoaderStatus(null, subText);
+    el.classList.remove('is-hidden');
+    el.setAttribute('aria-busy', 'true');
+    clearTimeout(loaderHideTimer);
+    clearTimeout(loaderSafetyTimer);
+    loaderReady = false;
+    loaderMinElapsed = false;
+    // Minimum visible time prevents a jarring flash on fast loads.
+    setTimeout(() => {
+      loaderMinElapsed = true;
+      if (loaderReady) hideLoader();
+    }, 450);
+    // Safety fallback: never trap the user behind the loader.
+    loaderSafetyTimer = setTimeout(() => {
+      hideLoader(true);
+    }, 4500);
+    return el;
+  }
+
+  function setLoaderStatus(statusText, subText) {
+    ensureLoader();
+    if (typeof statusText === 'string' && statusText) {
+      const s = document.getElementById('nf-loader-status');
+      if (s) s.textContent = statusText;
+    }
+    if (typeof subText === 'string' && subText) {
+      const sub = document.getElementById('nf-loader-sub');
+      if (sub) sub.textContent = subText;
+    }
+  }
+
+  function hideLoader(force) {
+    const el = ensureLoader();
+    if (!el || el.classList.contains('is-hidden')) return;
+    if (!force && !loaderMinElapsed) {
+      loaderReady = true;
+      return;
+    }
+    clearTimeout(loaderHideTimer);
+    clearTimeout(loaderSafetyTimer);
+    el.setAttribute('aria-busy', 'false');
+    // Fade then remove from layout flow.
+    el.classList.add('is-hidden');
+    loaderHideTimer = setTimeout(() => {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      loaderEl = null;
+    }, 320);
+  }
+
+  function markPageReady(statusText) {
+    if (statusText) setLoaderStatus(statusText);
+    loaderReady = true;
+    if (loaderMinElapsed) hideLoader();
+  }
+
+  // Show immediately on script load (before page-specific fetches run).
+  if (typeof document !== 'undefined') {
+    showLoader();
+  }
+
   window.NetForgeUI = {
     esc,
     toast,
@@ -402,6 +545,10 @@
     fmtDateTime,
     relativeTime,
     getWeeklyHours,
+    showLoader,
+    hideLoader,
+    setLoaderStatus,
+    markPageReady,
   };
 
   function init() {
