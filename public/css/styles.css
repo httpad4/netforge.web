@@ -691,7 +691,10 @@ tr:last-child td { border-bottom: 0; }
 .lesson-sidebar { display: none; }
 .lesson-sidebar.open { display: block; position: fixed; inset: 0 0 84px 0; z-index: var(--z-drawer); overflow: auto; background: var(--bg-frame); padding: 1rem; }
 @media (min-width: 900px) {
-  .lesson-sidebar, .lesson-sidebar.open { display: block; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; padding: 0; background: transparent; }
+  .lesson-sidebar, .lesson-sidebar.open {
+    display: block; position: static; align-self: start;
+    max-height: none; overflow: visible; padding: 0; background: transparent;
+  }
 }
 
 .lesson-nav-list { display: flex; flex-direction: column; gap: .15rem; }
@@ -768,9 +771,37 @@ tr:last-child td { border-bottom: 0; }
 .lab-header .icon { color: var(--primary); }
 .lab-body { padding: 1rem 1.1rem; min-width: 0; }
 .lab-body > * { min-width: 0; }
-.lab-body .flex-between { flex-wrap: wrap; }
-.lab-body .flex-between > * { min-width: 0; }
-.lab-ip-input { flex: 0 1 160px; }
+
+/* Calculator heading (left) + IP/CIDR control group (right), one row on desktop */
+.lab-calc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: nowrap;
+}
+.lab-calc-header h3 { margin: 0; flex: 0 0 auto; }
+.lab-calc-controls {
+  display: flex; align-items: center; gap: 8px;
+  flex-wrap: nowrap; flex: 0 0 auto; min-width: 0;
+}
+.lab-calc-controls .hint { flex: none; white-space: nowrap; }
+.lab-ip-input,
+.lab-calc-controls select {
+  height: 44px; min-height: 44px; padding-block: 0;
+  border-radius: 10px; line-height: 1.2; margin: 0;
+}
+.lab-ip-input { flex: 0 1 160px; width: auto; min-width: 0; }
+.lab-calc-controls select { flex: 0 0 auto; width: auto; min-width: 62px; }
+@media (max-width: 639px) {
+  .lab-calc-header { flex-wrap: wrap; gap: 12px; }
+  .lab-calc-controls { width: 100%; justify-content: flex-start; }
+  .lab-ip-input { flex: 1 1 100px; }
+}
+
+/* Shared lab completion row: hint on the left, Done button flush right */
+.lab-done-row {
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: .5rem; margin-top: 18px; padding-inline: 1.1rem;
+}
+.lab-done-row .btn { white-space: nowrap; }
 .lab-status { font-size: .85rem; color: var(--text-muted); margin-top: .8rem; }
 
 .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }

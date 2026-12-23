@@ -22,12 +22,12 @@
   /* Shared wiring for "mark this lab complete" */
   function labDoneButton(container, ctx, isReady) {
     const wrap = document.createElement('div');
-    wrap.className = 'flex mt-2';
+    wrap.className = 'lab-done-row';
     wrap.innerHTML = `
-      <button type="button" class="btn btn-primary" disabled aria-describedby="${container.id}-lab-hint">
+      <span class="hint" id="${container.id}-lab-hint"></span>
+      <button type="button" class="btn btn-primary btn-sm" disabled aria-describedby="${container.id}-lab-hint">
         Done
-      </button>
-      <span class="hint" id="${container.id}-lab-hint"></span>`;
+      </button>`;
     const btn = wrap.querySelector('button');
     const hint = wrap.querySelector('.hint');
     btn.addEventListener('click', async () => {
@@ -90,14 +90,14 @@
   function subnetWidget(el, ctx) {
     el.innerHTML = `
       <div class="lab-body">
-        <div class="flex-between">
+        <div class="lab-calc-header">
           <h3 class="mb-0">Calculator</h3>
-          <label class="flex" style="gap:.4rem">
+          <div class="lab-calc-controls" role="group" aria-label="IP address and CIDR prefix">
             <span class="hint">IP</span>
             <input id="${el.id}-ip" type="text" inputmode="numeric" aria-label="IP address" value="192.168.1.42" class="lab-ip-input" />
             <span class="hint">/</span>
             <select id="${el.id}-prefix" aria-label="CIDR prefix">${Array.from({ length: 23 }, (_, i) => i + 8).map((p) => `<option value="${p}" ${p === 24 ? 'selected' : ''}>${p}</option>`).join('')}</select>
-          </label>
+          </div>
         </div>
         <div class="result-grid mt-2" id="${el.id}-results" aria-live="polite"></div>
 
