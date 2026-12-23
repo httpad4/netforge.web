@@ -5,6 +5,8 @@
   const { esc } = window.NetForgeUI;
 
   async function init() {
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading certificate...');
     const host = document.getElementById('cert-state');
     const me = await new Promise((resolve) => {
       const check = () => resolve(window.NetForgeAuth && window.NetForgeAuth.user);
@@ -60,6 +62,7 @@
         <div class="cert-date">${now}</div>
         <div style="margin-top:1.4rem" class="muted">— NetForge Curriculum Team</div>
       </div>`;
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
