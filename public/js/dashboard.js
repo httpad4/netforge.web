@@ -46,6 +46,9 @@
   }
 
   async function init() {
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading your dashboard...');
+
     const me = await new Promise((resolve) => {
       const check = () => resolve(window.NetForgeAuth && window.NetForgeAuth.user);
       if (window.NetForgeAuth && window.NetForgeAuth.loaded) check();
@@ -62,14 +65,17 @@
       loading.hidden = true;
       content.hidden = true;
       rail.hidden = true;
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
 
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Syncing module progress...');
     let data;
     try {
       data = await window.NetForgeApi.apiGet('/progress');
     } catch (err) {
       loading.innerHTML = `<div class="callout callout-danger"><span>${icon('alert')}</span><div>Could not load progress: ${esc(err.message)}</div></div>`;
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
     loading.hidden = true;
@@ -157,6 +163,8 @@
     } catch (err) {
       $('#badges-grid').innerHTML = `<span class="hint">Badges unavailable right now.</span>`;
     }
+
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

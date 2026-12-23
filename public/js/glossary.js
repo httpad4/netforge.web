@@ -49,6 +49,8 @@
   }
 
   async function init() {
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading glossary...');
     const search = document.getElementById('glossary-search');
     const params = new URLSearchParams(location.search);
     highlightTerm = params.get('term') || '';
@@ -58,6 +60,7 @@
       data = await window.NetForgeApi.apiGet('/glossary');
     } catch (err) {
       document.getElementById('glossary-list').innerHTML = `<div class="empty-state">Could not load the glossary.</div>`;
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
     terms = data.terms;
@@ -71,6 +74,7 @@
       render('');
       search.focus();
     });
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

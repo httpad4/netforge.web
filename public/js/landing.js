@@ -86,7 +86,6 @@ list.innerHTML = modules.slice(0, 8).map((m, i) => `
 
   function init() {
     paintStaticIcons();
-    loadCurriculum();
     initFooter();
 
     // "Sign up — it's free" shows a checkmark once the user has an account;
@@ -94,6 +93,10 @@ list.innerHTML = modules.slice(0, 8).map((m, i) => `
     // registration tab of the auth modal.
     document.addEventListener('nf:authchange', updateHeroAuth);
     updateHeroAuth();
+    loadCurriculum().finally(() => {
+      const ui = window.NetForgeUI;
+      if (ui && ui.markPageReady) ui.markPageReady();
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

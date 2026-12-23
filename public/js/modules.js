@@ -45,6 +45,8 @@
 
   async function render() {
     const grid = document.getElementById('module-grid');
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading modules...');
     await window.NetForgeUI.requireAuthPage();
     let modules;
     try {
@@ -52,6 +54,7 @@
       modules = data.modules;
     } catch (err) {
       grid.innerHTML = `<div class="empty-state">Could not load modules. Is the server running?</div>`;
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
 
@@ -63,6 +66,7 @@
     }
 
     grid.innerHTML = modules.map((m, i) => cardHTML(m, i, !!user)).join('');
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);

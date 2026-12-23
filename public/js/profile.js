@@ -15,6 +15,8 @@
   }
 
   async function load() {
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading your profile...');
     const loading = document.getElementById('profile-loading');
     const box = document.getElementById('profile-content');
 
@@ -25,6 +27,7 @@
       loading.textContent = 'You need to sign in to view your profile.';
       loading.innerHTML = `You need to sign in to view your profile. <a class="btn btn-primary btn-sm mt-1" href="index.html" data-open-auth>Sign in</a>`;
       document.querySelector('[data-open-auth]')?.addEventListener('click', () => window.NetForgeUI.openAuthModal());
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
 
@@ -70,6 +73,7 @@
       try { await window.NetForgeApi.apiPost('/auth/logout'); } catch (err) {}
       window.location.href = '/index.html';
     });
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   function esc(str) {

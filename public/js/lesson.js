@@ -476,6 +476,8 @@
   }
 
   async function init() {
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading lesson...');
     els.moduleTitle = q('#sidebar-module');
     els.lessonList = q('#lesson-nav-list');
     els.body = q('#lesson-body');
@@ -503,6 +505,7 @@
 
     if (!state.slug) {
       els.body.innerHTML = `<div class="empty-state">No lesson specified. <a href="modules.html">Choose a module</a>.</div>`;
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
 
@@ -511,6 +514,7 @@
       data = await window.NetForgeApi.apiGet(`/lessons/${state.slug}`);
     } catch (err) {
       els.body.innerHTML = `<div class="empty-state">${esc(err.message)}</div>`;
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
     state.data = data;
@@ -544,6 +548,7 @@
     document.addEventListener('nf:complete', (e) => {
       if (!e.detail || !e.detail.lessonId || e.detail.lessonId === state.data.lesson.id) refreshCompleted();
     });
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
