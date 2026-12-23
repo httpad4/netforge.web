@@ -399,16 +399,15 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 @media (min-width: 1024px) {
   .app-frame { padding: 24px; }
   .app-canvas {
-    display: flex;
-    align-items: stretch;
-    gap: 32px;
+    display: block;
+    min-height: calc(100vh - 48px);
     padding: 20px;
     border-radius: var(--radius-canvas);
   }
   .mobile-topbar, .mobile-tabbar { display: none; }
   .shell-top-actions { top: 20px; right: 20px; --utility-size: 44px; }
   .nf-search.is-open { width: 264px; }
-  .app-content { flex: 999 1 520px; padding-top: 56px; }
+  .app-content { margin-left: calc(76px + 32px); padding-top: 56px; }
   .shell-auth:not(.rail-auth) { display: none; }
   .rail-auth {
     position: static;
@@ -418,39 +417,51 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
     align-items: center;
     gap: 10px;
     width: 100%;
-    margin-top: 8px;
+    margin-top: auto;
+    flex: none;
     padding-top: 16px;
     border-top: 1px solid rgba(255, 255, 255, .16);
   }
   .rail-auth .btn,
-  .rail-auth .icon-btn {
+  .rail-auth .icon-btn,
+  .rail-auth .user-chip {
+    display: grid; place-items: center;
     width: 44px; height: 44px; padding: 0;
     background: transparent; color: #ffffff;
     border: 1px solid rgba(255, 255, 255, .22);
   }
   .rail-auth .btn:hover,
-  .rail-auth .icon-btn:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
-  .rail-auth .btn .icon { color: var(--accent-green-bright); }
-  .rail-auth .user-chip { color: #ffffff; }
+  .rail-auth .icon-btn:hover,
+  .rail-auth .user-chip:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
+  .rail-auth .btn .icon,
+  .rail-auth .user-chip .icon { color: var(--accent-green-bright); }
 
   .icon-rail {
+    position: fixed;
+    top: 44px;
+    left: max(44px, calc((100vw - 1340px) / 2 + 20px));
+    z-index: var(--z-shell);
     display: flex;
-    flex: 0 0 76px;
     width: 76px;
+    height: calc(100vh - 88px);
     flex-direction: column;
     align-items: center;
     gap: 20px;
     background: var(--bg-rail);
     border-radius: var(--radius-rail);
     padding: 24px 14px;
-    min-height: 420px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
   }
-  .icon-rail .brand-mark { color: #ffffff; margin-bottom: 28px; }
+  .icon-rail::-webkit-scrollbar { display: none; }
+  .icon-rail .brand-mark { color: #ffffff; margin-bottom: 28px; flex: none; }
   .rail-link {
     display: grid;
     place-items: center;
     width: 48px;
     height: 48px;
+    flex: none;
     border-radius: var(--radius-badge);
     color: #ffffff;
     background: transparent;
@@ -464,7 +475,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
     background: var(--accent-green-bright);
     color: var(--bg-rail);
   }
-  .rail-link.admin-link { margin-top: auto; }
 }
 
 /* ---------- Buttons (always single-line, touch-friendly) ---------- */

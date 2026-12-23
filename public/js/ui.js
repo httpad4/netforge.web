@@ -33,9 +33,12 @@
       return;
     }
     const name = esc(user.display_name || user.username);
-    container.innerHTML = `
-      <a class="user-chip" href="profile.html" aria-label="View your profile" title="${name}">${icon('user')} <span class="btn-auth-label">${name}</span></a>
-      <button type="button" class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${icon('logout')}</button>`;
+    const profileLink = `<a class="user-chip" href="profile.html" aria-label="View your profile" title="${name}">${icon('user')} <span class="btn-auth-label">${name}</span></a>`;
+    const signoutBtn = `<button type="button" class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${icon('logout')}</button>`;
+    // In the vertical rail, keep the Account button as the bottom-most item.
+    container.innerHTML = container.classList.contains('rail-auth')
+      ? signoutBtn + profileLink
+      : profileLink + signoutBtn;
     container.querySelector('[data-signout]').addEventListener('click', async () => {
       try { await window.NetForgeApi.apiPost('/auth/logout'); } catch (err) {}
       markInternalNavigation();
@@ -72,7 +75,6 @@
       const on = item.page === active;
       return `<a class="rail-link${on ? ' active' : ''}" href="${item.href}" aria-label="${item.label}" title="${item.label}"${on ? ' aria-current="page"' : ''}>${icon(item.icon)}</a>`;
     }).join('');
-    rail.append(railAuth);
     const railAdmin = document.createElement('a');
     railAdmin.href = 'admin.html';
     railAdmin.className = 'rail-link admin-link';
@@ -81,6 +83,7 @@
     railAdmin.hidden = !isAdmin;
     railAdmin.innerHTML = icon('shield');
     rail.appendChild(railAdmin);
+    rail.append(railAuth);
 
     const mobileBar = document.createElement('div');
     mobileBar.className = 'mobile-topbar';
@@ -636,6 +639,7 @@
 
   function loadCatalog() {
     if (catalogPromise) return catalogPromise;
+    if (!window.NetForgeApi) return Promise.resolve(null);
     catalogPromise = window.NetForgeApi.apiGet('/catalog')
       .then((data) => {
         catalog = { modules: data && data.modules ? data.modules : [], lessons: data && data.lessons ? data.lessons : [] };
