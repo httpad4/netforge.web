@@ -21,6 +21,7 @@ app.use(cookieParser());
 // Public API
 app.use("/api/auth", require("./routes/auth.js"));
 app.use("/api/modules", require("./routes/content.js"));
+app.use("/api", require("./routes/catalog.js")); // /api/catalog
 app.use("/api/lessons", require("./routes/lessons.js"));
 app.use("/api", require("./routes/progress.js")); // /api/progress, /api/lessons/:id/complete
 app.use("/api", require("./routes/quiz.js")); // /api/lessons/:id/quiz(+/attempts)
