@@ -473,8 +473,6 @@
           </svg>
         </div>
         <p class="nf-loader__status" id="nf-loader-status">Initializing network modules...</p>
-        <div class="nf-loader__bar" aria-hidden="true"><span class="nf-loader__bar-fill"></span></div>
-        <p class="nf-loader__sub" id="nf-loader-sub">Syncing module progress &bull; Preparing interactive labs</p>
       </div>`;
   }
 
@@ -493,10 +491,9 @@
     return loaderEl;
   }
 
-  function showLoader(statusText, subText) {
+  function showLoader(statusText) {
     const el = ensureLoader();
-    if (statusText) setLoaderStatus(statusText, subText);
-    else if (subText) setLoaderStatus(null, subText);
+    if (statusText) setLoaderStatus(statusText);
     el.classList.remove('is-hidden');
     el.setAttribute('aria-busy', 'true');
     clearTimeout(loaderHideTimer);
@@ -509,15 +506,11 @@
     return el;
   }
 
-  function setLoaderStatus(statusText, subText) {
+  function setLoaderStatus(statusText) {
     if (!loaderEl) return; // no active loader (e.g. internal navigation)
     if (typeof statusText === 'string' && statusText) {
       const s = document.getElementById('nf-loader-status');
       if (s) s.textContent = statusText;
-    }
-    if (typeof subText === 'string' && subText) {
-      const sub = document.getElementById('nf-loader-sub');
-      if (sub) sub.textContent = subText;
     }
   }
 
