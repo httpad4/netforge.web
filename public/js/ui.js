@@ -90,10 +90,28 @@
     auth.className = 'shell-auth';
     auth.id = 'nav-auth';
 
+    const topActions = document.createElement('div');
+    topActions.className = 'shell-top-actions';
+    const utilities = document.createElement('div');
+    utilities.className = 'shell-utilities';
+    utilities.innerHTML = `
+      <div class="nf-search" id="nf-search">
+        <button type="button" class="nf-search__toggle" data-search-toggle aria-label="Search modules and lessons" aria-expanded="false" aria-controls="nf-search-results" title="Search modules...">${icon('search')}</button>
+        <input class="nf-search__input" id="nf-search-input" type="search" placeholder="Search modules..." autocomplete="off" spellcheck="false" aria-label="Search modules and lessons" tabindex="-1" />
+        <button type="button" class="nf-search__clear" data-search-clear aria-label="Clear search" title="Clear search" hidden tabindex="-1">${icon('close')}</button>
+      </div>
+      <button type="button" class="nf-theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">${icon('moon')}</button>`;
+    const results = document.createElement('div');
+    results.className = 'nf-search__results';
+    results.id = 'nf-search-results';
+    results.setAttribute('aria-label', 'Search results');
+    results.hidden = true;
+    topActions.append(utilities, auth, results);
+
     const content = document.createElement('div');
     content.className = 'app-content';
 
-    canvas.append(rail, mobileBar, auth, content);
+    canvas.append(rail, mobileBar, topActions, content);
 
     // Move existing page content into the shared canvas (keeps all DOM hooks).
     const main = document.querySelector('#main');
@@ -560,8 +578,216 @@
     }
   }
 
+  // ---------------------------------------------------------------------
+  // Theme toggle (localStorage + prefers-color-scheme, applied before paint)
+  // ---------------------------------------------------------------------
+  const THEME_KEY = 'nf-theme';
+
+  function getTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function syncThemeToggle() {
+    const btn = document.querySelector('[data-theme-toggle]');
+    if (!btn) return;
+    const dark = getTheme() === 'dark';
+    btn.innerHTML = icon(dark ? 'sun' : 'moon');
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.title = label;
+  }
+
+  function applyTheme(theme, persist) {
+    if (theme !== 'dark' && theme !== 'light') return;
+    document.documentElement.setAttribute('data-theme', theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (err) {}
+    }
+    syncThemeToggle();
+  }
+
+  function initThemeToggle() {
+    syncThemeToggle();
+    const btn = document.querySelector('[data-theme-toggle]');
+    if (btn) {
+      btn.addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark', true));
+    }
+    const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    if (mq && mq.addEventListener) {
+      mq.addEventListener('change', (e) => {
+        let stored = null;
+        try { stored = localStorage.getItem(THEME_KEY); } catch (err) {}
+        if (!stored) applyTheme(e.matches ? 'dark' : 'light', false);
+      });
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) {
+        applyTheme(e.newValue, false);
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Global search (published modules, lessons, quizzes & labs)
+  // ---------------------------------------------------------------------
+  let catalogPromise = null;
+  let catalog = { modules: [], lessons: [] };
+
+  function loadCatalog() {
+    if (catalogPromise) return catalogPromise;
+    catalogPromise = window.NetForgeApi.apiGet('/catalog')
+      .then((data) => {
+        catalog = { modules: data && data.modules ? data.modules : [], lessons: data && data.lessons ? data.lessons : [] };
+        return catalog;
+      })
+      .catch(() => catalog);
+    return catalogPromise;
+  }
+
+  function searchCatalog(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    const out = [];
+    catalog.modules.forEach((m, i) => {
+      const title = (m.title || '').toLowerCase();
+      const hay = `${m.title || ''} ${m.description || ''}`.toLowerCase();
+      if (!hay.includes(q)) return;
+      out.push({
+        kind: 'Module',
+        title: m.title,
+        sub: `Module ${i + 1}${m.total_lessons ? ` · ${m.total_lessons} lessons` : ''}`,
+        href: m.first_lesson_slug ? `lesson.html?slug=${encodeURIComponent(m.first_lesson_slug)}` : 'modules.html',
+        icon: 'layers',
+        rank: title.startsWith(q) ? 0 : 1,
+      });
+    });
+    catalog.lessons.forEach((l) => {
+      const title = (l.title || '').toLowerCase();
+      const hay = `${l.title || ''} ${l.module_title || ''}`.toLowerCase();
+      if (!hay.includes(q)) return;
+      const isLab = l.lesson_type === 'lab';
+      const isQuiz = l.lesson_type === 'quiz';
+      out.push({
+        kind: isLab ? 'Lab' : isQuiz ? 'Quiz' : 'Lesson',
+        title: l.title,
+        sub: l.module_title || '',
+        href: `lesson.html?slug=${encodeURIComponent(l.slug)}`,
+        icon: isLab ? 'terminal' : isQuiz ? 'quiz' : 'book',
+        rank: title.startsWith(q) ? 0 : 2,
+      });
+    });
+    out.sort((a, b) => a.rank - b.rank);
+    return out.slice(0, 9);
+  }
+
+  function renderSearchResults(query) {
+    const results = document.getElementById('nf-search-results');
+    if (!results) return;
+    const q = query.trim();
+    if (!q) {
+      results.hidden = true;
+      results.innerHTML = '';
+      return;
+    }
+    const items = searchCatalog(q);
+    if (!items.length) {
+      results.innerHTML = `<div class="nf-search__empty">No modules, lessons, or labs match &ldquo;${esc(q)}&rdquo;</div>`;
+    } else {
+      results.innerHTML = items.map((r) => `
+        <a class="nf-search__item" href="${r.href}">
+          <span class="nf-search__item-icon">${icon(r.icon)}</span>
+          <span class="nf-search__item-text"><strong>${esc(r.title)}</strong><small>${esc(r.sub)}</small></span>
+          <span class="nf-search__item-kind">${r.kind}</span>
+        </a>`).join('');
+    }
+    results.hidden = false;
+  }
+
+  function openSearch() {
+    const wrap = document.getElementById('nf-search');
+    const input = document.getElementById('nf-search-input');
+    if (!wrap || !input) return;
+    wrap.classList.add('is-open');
+    input.tabIndex = 0;
+    const toggle = wrap.querySelector('[data-search-toggle]');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    input.focus();
+    loadCatalog().then(() => {
+      if (wrap.classList.contains('is-open')) renderSearchResults(input.value);
+    });
+  }
+
+  function closeSearch(clear) {
+    const wrap = document.getElementById('nf-search');
+    const input = document.getElementById('nf-search-input');
+    if (!wrap || !input) return;
+    if (clear) input.value = '';
+    wrap.classList.remove('is-open');
+    input.tabIndex = -1;
+    input.blur();
+    const toggle = wrap.querySelector('[data-search-toggle]');
+    const clearBtn = wrap.querySelector('[data-search-clear]');
+    const results = document.getElementById('nf-search-results');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    if (clearBtn) clearBtn.hidden = true;
+    if (results) { results.hidden = true; results.innerHTML = ''; }
+  }
+
+  function initSearch() {
+    const wrap = document.getElementById('nf-search');
+    if (!wrap) return;
+    const input = wrap.querySelector('#nf-search-input');
+    const toggle = wrap.querySelector('[data-search-toggle]');
+    const clearBtn = wrap.querySelector('[data-search-clear]');
+    const results = document.getElementById('nf-search-results');
+
+    toggle.addEventListener('click', () => {
+      if (wrap.classList.contains('is-open')) {
+        if (!input.value.trim()) closeSearch(true);
+        else input.focus();
+      } else {
+        openSearch();
+      }
+    });
+    input.addEventListener('input', () => {
+      clearBtn.hidden = !input.value;
+      renderSearchResults(input.value);
+    });
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      clearBtn.hidden = true;
+      renderSearchResults('');
+      input.focus();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSearch(true);
+      } else if (e.key === 'Enter') {
+        const first = results.querySelector('.nf-search__item');
+        if (first) {
+          e.preventDefault();
+          markInternalNavigation();
+          window.location.href = first.getAttribute('href');
+        }
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!wrap.classList.contains('is-open') || wrap.contains(e.target) || results.contains(e.target)) return;
+      results.hidden = true;
+      if (!input.value.trim()) closeSearch(true);
+    });
+
+    loadCatalog();
+  }
+
   window.NetForgeUI = {
     esc,
+    getTheme,
+    applyTheme,
+    openSearch,
+    closeSearch,
     toast,
     badgeToast,
     openAuthModal,
@@ -579,8 +805,9 @@
   };
 
   function init() {
-    document.documentElement.setAttribute('data-theme', 'light');
     buildShell();
+    initThemeToggle();
+    initSearch();
     loadMe();
     setInterval(trackStudyTick, 15000);
   }
