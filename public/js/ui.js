@@ -38,6 +38,7 @@
       <button type="button" class="icon-btn" data-signout aria-label="Sign out" title="Sign out">${icon('logout')}</button>`;
     container.querySelector('[data-signout]').addEventListener('click', async () => {
       try { await window.NetForgeApi.apiPost('/auth/logout'); } catch (err) {}
+      markInternalNavigation();
       window.location.href = '/index.html';
     });
   }
@@ -488,7 +489,7 @@
   }
 
   function setLoaderStatus(statusText, subText) {
-    ensureLoader();
+    if (!loaderEl) return; // no active loader (e.g. internal navigation)
     if (typeof statusText === 'string' && statusText) {
       const s = document.getElementById('nf-loader-status');
       if (s) s.textContent = statusText;
@@ -500,7 +501,7 @@
   }
 
   function hideLoader() {
-    const el = ensureLoader();
+    const el = loaderEl || document.getElementById('nf-loader');
     if (!el || el.classList.contains('is-hidden')) return;
     clearTimeout(loaderHideTimer);
     clearTimeout(loaderDurationTimer);
@@ -518,9 +519,45 @@
     // update status only; showLoader's 3s timer controls dismissal
   }
 
-  // Show immediately on script load (before page-specific fetches run).
+  // Only site entry and login/register reloads show the 3s boot loader.
+  // Same-tab internal link clicks (navigation bar, in-page links) mark the
+  // next load so the destination skips the overlay.
+  const INTERNAL_NAV_KEY = 'nf-internal-nav';
+
+  function markInternalNavigation() {
+    try { sessionStorage.setItem(INTERNAL_NAV_KEY, '1'); } catch (err) {}
+  }
+
+  function wasInternalNavigation() {
+    try {
+      if (sessionStorage.getItem(INTERNAL_NAV_KEY) === '1') {
+        sessionStorage.removeItem(INTERNAL_NAV_KEY);
+        return true;
+      }
+    } catch (err) {}
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    return !!(nav && nav.type === 'back_forward');
+  }
+
   if (typeof document !== 'undefined') {
-    showLoader();
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a || a.hasAttribute('download') || (a.target && a.target !== '_self')) return;
+      let url;
+      try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+      if (url.origin !== location.origin) return;
+      if (url.pathname === location.pathname && url.search === location.search) return;
+      markInternalNavigation();
+    });
+
+    if (wasInternalNavigation()) {
+      const stale = document.getElementById('nf-loader');
+      if (stale && stale.parentNode) stale.parentNode.removeChild(stale);
+    } else {
+      // Show immediately on site entry / auth reload (before page fetches run).
+      showLoader();
+    }
   }
 
   window.NetForgeUI = {
@@ -538,6 +575,7 @@
     hideLoader,
     setLoaderStatus,
     markPageReady,
+    markInternalNavigation,
   };
 
   function init() {

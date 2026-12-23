@@ -71,6 +71,7 @@
 
     box.querySelector('[data-signout]').addEventListener('click', async () => {
       try { await window.NetForgeApi.apiPost('/auth/logout'); } catch (err) {}
+      if (window.NetForgeUI && window.NetForgeUI.markInternalNavigation) window.NetForgeUI.markInternalNavigation();
       window.location.href = '/index.html';
     });
     if (ui && ui.markPageReady) ui.markPageReady();
