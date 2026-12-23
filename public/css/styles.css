@@ -1474,8 +1474,8 @@ tr:last-child td { border-bottom: 0; }
   .nf-loader { padding: 20px; }
   .nf-loader__badge { width: 76px; height: 76px; border-radius: 20px; }
   .nf-loader__badge-n, .nf-loader__badge-dot { font-size: 40px; }
-  .nf-loader__wordmark { margin-bottom: 28px; }
-  .nf-loader__spinner { width: 88px; height: 88px; margin-bottom: 24px; }
+  .nf-loader__wordmark { margin-bottom: 26px; }
+  .nf-loader__spinner { width: 88px; height: 88px; margin-bottom: 22px; }
   .nf-loader__topo { width: min(56vw, 280px); opacity: .18; }
 }
 @media (prefers-reduced-motion: reduce) {
