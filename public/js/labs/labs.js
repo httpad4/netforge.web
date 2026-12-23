@@ -94,7 +94,7 @@
           <h3 class="mb-0">Calculator</h3>
           <label class="flex" style="gap:.4rem">
             <span class="hint">IP</span>
-            <input id="${el.id}-ip" type="text" inputmode="numeric" aria-label="IP address" value="192.168.1.42" style="width:160px" />
+            <input id="${el.id}-ip" type="text" inputmode="numeric" aria-label="IP address" value="192.168.1.42" class="lab-ip-input" />
             <span class="hint">/</span>
             <select id="${el.id}-prefix" aria-label="CIDR prefix">${Array.from({ length: 23 }, (_, i) => i + 8).map((p) => `<option value="${p}" ${p === 24 ? 'selected' : ''}>${p}</option>`).join('')}</select>
           </label>
@@ -105,7 +105,7 @@
         <p class="hint">Solve ${el.id.startsWith('x') ? '' : ''}five generated subnetting problems correctly in a row to complete the lab.</p>
         <div class="card-pad-sm" style="background:var(--surface-2);border-radius:10px">
           <p id="${el.id}-problem" style="font-weight:700;margin:.2rem 0 .6rem"></p>
-          <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:.5rem" id="${el.id}-challenge-inputs"></div>
+          <div class="grid challenge-inputs" id="${el.id}-challenge-inputs"></div>
           <div class="flex mt-1">
             <button type="button" class="btn btn-primary btn-sm" id="${el.id}-check">Check answer</button>
             <button type="button" class="btn btn-ghost btn-sm" id="${el.id}-new">New problem</button>

@@ -37,14 +37,14 @@
       <details class="card card-pad-sm">
         <summary style="cursor:pointer;font-weight:700;list-style:none">${icon('plus')} New module</summary>
         <form id="module-form" class="stack mt-2">
-          <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+          <div class="grid form-grid form-grid-2">
             <label class="field"><span class="field-label">Slug</span><input name="slug" pattern="[a-z0-9-]+" required placeholder="my-module" /></label>
             <label class="field"><span class="field-label">Title</span><input name="title" required /></label>
           </div>
           <label class="field"><span class="field-label">Description</span><textarea name="description" rows="3"></textarea></label>
-          <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+          <div class="grid form-grid form-grid-2">
             <label class="field"><span class="field-label">Sort order</span><input name="sort_order" type="number" value="0" /></label>
-            <label class="flex" style="gap:.5rem;padding-top:1.6rem"><input name="is_published" type="checkbox" checked /> Published</label>
+            <label class="flex form-check"><input name="is_published" type="checkbox" checked /> Published</label>
           </div>
           <button type="submit" class="btn btn-primary btn-sm btn-block">Create module</button>
         </form>
@@ -102,14 +102,14 @@
     editor.innerHTML = `
       <summary style="cursor:pointer;font-weight:700;list-style:none">${icon('edit')} Edit module: ${esc(m.title)}</summary>
       <form class="stack mt-2" id="module-edit-form">
-        <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+        <div class="grid form-grid form-grid-2">
           <label class="field"><span class="field-label">Slug</span><input name="slug" value="${esc(m.slug)}" pattern="[a-z0-9-]+" required /></label>
           <label class="field"><span class="field-label">Title</span><input name="title" value="${esc(m.title)}" required /></label>
         </div>
         <label class="field"><span class="field-label">Description</span><textarea name="description" rows="3">${esc(m.description)}</textarea></label>
-        <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+        <div class="grid form-grid form-grid-2">
           <label class="field"><span class="field-label">Sort order</span><input name="sort_order" type="number" value="${m.sort_order}" /></label>
-          <label class="flex" style="gap:.5rem;padding-top:1.6rem"><input name="is_published" type="checkbox" ${m.is_published ? 'checked' : ''} /> Published</label>
+          <label class="flex form-check"><input name="is_published" type="checkbox" ${m.is_published ? 'checked' : ''} /> Published</label>
         </div>
         <div class="flex">
           <button type="submit" class="btn btn-primary btn-sm">Save</button>
@@ -177,18 +177,18 @@
   function lessonFormHTML(moduleId, lesson) {
     return `
       <form id="lesson-form" class="stack">
-        <div class="grid" style="grid-template-columns:1fr 1fr;gap:.6rem">
+        <div class="grid form-grid form-grid-2">
           <label class="field"><span class="field-label">Slug</span><input name="slug" value="${lesson ? esc(lesson.slug) : ''}" pattern="[a-z0-9-]+" required /></label>
           <label class="field"><span class="field-label">Title</span><input name="title" value="${lesson ? esc(lesson.title) : ''}" required /></label>
         </div>
-        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:.6rem">
+        <div class="grid form-grid form-grid-3">
           <label class="field"><span class="field-label">Lesson type</span>
             <select name="lesson_type">
               ${['reading', 'lab', 'quiz'].map((t) => `<option value="${t}" ${lesson && lesson.lesson_type === t ? 'selected' : ''}>${t}</option>`).join('')}
             </select>
           </label>
           <label class="field"><span class="field-label">Sort order</span><input name="sort_order" type="number" value="${lesson ? lesson.sort_order : 0}" /></label>
-          <label class="flex" style="gap:.5rem;padding-top:1.6rem"><input name="is_published" type="checkbox" ${!lesson || lesson.is_published ? 'checked' : ''} /> Published</label>
+          <label class="flex form-check"><input name="is_published" type="checkbox" ${!lesson || lesson.is_published ? 'checked' : ''} /> Published</label>
         </div>
         <label class="field"><span class="field-label">Content (Markdown; labs use <code>&lt;div data-lab="…"&gt;</code>)</span>
           <textarea name="content" rows="8">${lesson ? esc(lesson.content) : ''}</textarea></label>
