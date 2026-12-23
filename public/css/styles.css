@@ -1381,7 +1381,7 @@ tr:last-child td { border-bottom: 0; }
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   box-shadow: 0 8px 24px rgba(11, 11, 11, 0.08);
 }
 .nf-loader__badge-n {
@@ -1411,13 +1411,13 @@ tr:last-child td { border-bottom: 0; }
   line-height: 1.05;
   letter-spacing: -.04em;
   color: var(--nf-loader-ink);
-  margin-bottom: 34px;
+  margin-bottom: 30px;
 }
 .nf-loader__spinner {
   position: relative;
   width: 96px;
   height: 96px;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
   flex: none;
 }
 .nf-loader__ring {
