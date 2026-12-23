@@ -452,6 +452,8 @@
 
   // ---------------------------------------------------------------- boot
   async function init() {
+    const ui = window.NetForgeUI;
+    if (ui && ui.setLoaderStatus) ui.setLoaderStatus('Loading admin console...');
     const me = await new Promise((resolve) => {
       const check = () => resolve(window.NetForgeAuth && window.NetForgeAuth.user);
       if (window.NetForgeAuth && window.NetForgeAuth.loaded) check();
@@ -463,6 +465,7 @@
       $('#admin-denied').hidden = false;
       const i = $('#ad-icon');
       if (i) i.innerHTML = icon('shield');
+      if (ui && ui.markPageReady) ui.markPageReady();
       return;
     }
     $('#admin-shell').hidden = false;
@@ -470,6 +473,7 @@
     $$('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
 
     await Promise.all([renderModules(), renderLessons(), renderQuizzes(), renderAnalytics()]);
+    if (ui && ui.markPageReady) ui.markPageReady();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
