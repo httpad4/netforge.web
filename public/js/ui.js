@@ -394,11 +394,11 @@
   // ---------------------------------------------------------------------
   // Loading overlay (full-screen, reusable)
   // ---------------------------------------------------------------------
+  const LOADER_DURATION_MS = 3000;
+
   let loaderEl = null;
   let loaderHideTimer = null;
-  let loaderSafetyTimer = null;
-  let loaderReady = false;
-  let loaderMinElapsed = false;
+  let loaderDurationTimer = null;
 
   function loaderMarkup() {
     return `
@@ -478,18 +478,12 @@
     el.classList.remove('is-hidden');
     el.setAttribute('aria-busy', 'true');
     clearTimeout(loaderHideTimer);
-    clearTimeout(loaderSafetyTimer);
-    loaderReady = false;
-    loaderMinElapsed = false;
-    // Minimum visible time prevents a jarring flash on fast loads.
-    setTimeout(() => {
-      loaderMinElapsed = true;
-      if (loaderReady) hideLoader();
-    }, 450);
-    // Safety fallback: never trap the user behind the loader.
-    loaderSafetyTimer = setTimeout(() => {
-      hideLoader(true);
-    }, 4500);
+    clearTimeout(loaderDurationTimer);
+    // Fixed 3s display: avoids flashing on fast loads and always dismisses
+    // even if an initial API request hangs or fails.
+    loaderDurationTimer = setTimeout(() => {
+      hideLoader();
+    }, LOADER_DURATION_MS);
     return el;
   }
 
@@ -505,15 +499,11 @@
     }
   }
 
-  function hideLoader(force) {
+  function hideLoader() {
     const el = ensureLoader();
     if (!el || el.classList.contains('is-hidden')) return;
-    if (!force && !loaderMinElapsed) {
-      loaderReady = true;
-      return;
-    }
     clearTimeout(loaderHideTimer);
-    clearTimeout(loaderSafetyTimer);
+    clearTimeout(loaderDurationTimer);
     el.setAttribute('aria-busy', 'false');
     // Fade then remove from layout flow.
     el.classList.add('is-hidden');
@@ -525,8 +515,7 @@
 
   function markPageReady(statusText) {
     if (statusText) setLoaderStatus(statusText);
-    loaderReady = true;
-    if (loaderMinElapsed) hideLoader();
+    // update status only; showLoader's 3s timer controls dismissal
   }
 
   // Show immediately on script load (before page-specific fetches run).
