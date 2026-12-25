@@ -932,7 +932,7 @@ body[data-page="index"] #main { display: flex; flex-direction: column; gap: 40px
 .hero.landing-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
+  align-items: flex-start;
   gap: 28px;
   padding: 24px 0;
   text-align: left;
