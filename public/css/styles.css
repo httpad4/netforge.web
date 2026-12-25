@@ -1288,6 +1288,9 @@ tr:last-child td { border-bottom: 0; }
 .hero-subtitle { margin: 6px 0 0; font-size: 15px; color: var(--text-primary); }
 .hero-art { width: 160px; height: 120px; flex: none; margin-inline: auto; }
 .hero-art svg { width: 100%; height: 100%; display: block; }
+/* Theme the Dashboard.dc.html network illustration in both light and dark modes */
+.hero-art .hero-art-svg { fill: var(--card); stroke: var(--ink); }
+.hero-art .hero-art-svg path[fill="none"] { fill: none; }
 @media (min-width: 640px) {
   .hero-banner { padding: 24px 32px; }
   .hero-art { width: 200px; height: 150px; margin-inline: 0; }
