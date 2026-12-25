@@ -955,7 +955,7 @@ body[data-page="index"] #main { display: flex; flex-direction: column; gap: 40px
   line-height: 1.6;
   margin: 20px 0 28px;
 }
-.hero-actions { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+.hero-actions { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
 .btn-text {
   background: transparent;
   border-color: transparent;
