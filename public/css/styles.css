@@ -888,6 +888,10 @@ tr:last-child td { border-bottom: 0; }
 
 /* ---------- Hero (landing) ---------- */
 
+/* Above-the-fold stack: hero + 3 feature cards; natural height on mobile/tablet */
+.landing-hero-fold { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.landing-curriculum { margin-top: 2rem; }
+
 .hero { text-align: center; padding: clamp(1.5rem, 4vw, 2.5rem) 0 clamp(2.5rem, 8vw, 4.5rem); display: flex; flex-direction: column; align-items: center; gap: 1rem; position: relative; overflow: hidden; }
 .hero > * { position: relative; z-index: 1; }
 .hero h1 { max-width: 15em; }
