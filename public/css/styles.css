@@ -74,6 +74,23 @@
   --utility-ring: rgba(21, 128, 61, .22);
   --utility-size: 40px;
 
+  /* Prototype-extracted semantic tokens (Home.dc.html / Dashboard.dc.html) */
+  --page: #ececef;
+  --card: #ffffff;
+  --soft: #f4f4f6;
+  --tint: #dcfce7;
+  --off: #e4e4e7;
+  --line: #e3e3e8;
+  --muted: #4b4b55;
+  --ink: #111111;
+  --accent: #166534;
+  --edge: #111111;
+
+  /* Geometry: prototype radii */
+  --radius-shell: 28px;
+  --radius-panel: 20px;
+  --radius-control: 12px;
+
   /* Layered z-index scale (10 / 30 / 50 / 70 / 100 / 200 / 300 / 400 / 500) */
   --z-hero: 1;
   --z-shell: 30;
@@ -120,6 +137,19 @@
   --utility-hover: #252a30;
   --utility-fg: #f3f4f6;
   --utility-ring: rgba(74, 222, 128, .28);
+
+  /* Prototype-extracted dark theme tokens (Home.dc.html) */
+  --page: #09090b;
+  --card: #18181b;
+  --soft: #242428;
+  --tint: #12301f;
+  --off: #3f3f46;
+  --line: #34343a;
+  --muted: #b4b4bd;
+  --ink: #f4f4f5;
+  --accent: #4ade80;
+  --edge: #3f3f46;
+  color-scheme: dark;
 }
 
 /* ---------- Reset & base ---------- */
