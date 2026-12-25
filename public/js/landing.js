@@ -4,7 +4,13 @@
   const { icon } = window.NetForgeIcons;
   const { esc } = window.NetForgeUI;
 
-  const MODULE_ICONS = ['layers', 'activity', 'cpu', 'link', 'globe', 'wifi', 'shield', 'terminal'];
+  const MODULE_ICONS = ['layers', 'layers', 'cpu', 'link', 'globe', 'wifi', 'shield', 'terminal'];
+  const LESSON_URL = (slug) => slug ? `lesson.html?slug=${encodeURIComponent(slug)}` : 'modules.html';
+  const LAB_FALLBACKS = {
+    subnet: 'subnet-calculator-lab',
+    osi: 'osi-layer-match-lab',
+    terminal: 'simulated-terminal-lab',
+  };
 
   function paintStaticIcons() {
     document.querySelectorAll('[data-icon]').forEach((el) => {
@@ -17,6 +23,42 @@
     });
   }
 
+  function renderPath(modules) {
+    const list = document.getElementById('curriculum-list');
+    if (!list) return;
+    list.innerHTML = modules.slice(0, 8).map((m, i) => `
+      <li>
+        <a href="${LESSON_URL(m.first_lesson_slug)}">
+          <span class="path-num" aria-hidden="true">${i + 1}</span>
+          <span class="path-icon" aria-hidden="true">${icon(MODULE_ICONS[i] || 'layers')}</span>
+          <span class="path-title">${esc(m.title)}</span>
+          <span class="path-desc">${esc(m.description)}</span>
+          <span class="path-count">${m.total_lessons} lessons <span aria-hidden="true">→</span></span>
+        </a>
+      </li>`).join('');
+  }
+
+  function bindLiveLinks(modules, lessons) {
+    if (modules && modules.length) {
+      const start = document.getElementById('hero-start');
+      if (start) start.setAttribute('href', LESSON_URL(modules[0].first_lesson_slug));
+    }
+    const labs = (lessons || []).filter((l) => l.lesson_type === 'lab');
+    const find = (slug, word) => {
+      const hit = labs.find((l) => l.slug === slug) || labs.find((l) => (l.title || '').toLowerCase().includes(word));
+      return hit ? hit.slug : slug;
+    };
+    const pairs = [
+      ['lab-subnet', find(LAB_FALLBACKS.subnet, 'subnet')],
+      ['lab-osi', find(LAB_FALLBACKS.osi, 'osi')],
+      ['lab-terminal', find(LAB_FALLBACKS.terminal, 'terminal')],
+    ];
+    pairs.forEach(([id, slug]) => {
+      const a = document.getElementById(id);
+      if (a) a.setAttribute('href', LESSON_URL(slug));
+    });
+  }
+
   async function loadCurriculum() {
     const list = document.getElementById('curriculum-list');
     let modules;
@@ -24,22 +66,17 @@
       const data = await window.NetForgeApi.apiGet('/modules');
       modules = data.modules;
     } catch (err) {
-      list.innerHTML = `<p class="empty-state">Could not load the curriculum. Is the server running?</p>`;
+      list.innerHTML = `<li class="empty-state">Could not load the curriculum. Is the server running?</li>`;
       return;
     }
+    renderPath(modules);
 
-list.innerHTML = modules.slice(0, 8).map((m, i) => `
-      <article class="card module-card">
-        <div class="card-head">
-          <span class="card-icon"><span>${icon(MODULE_ICONS[i % MODULE_ICONS.length])}</span></span>
-          <h3><a href="lesson.html?slug=${encodeURIComponent(m.first_lesson_slug)}">${esc(m.title)}</a></h3>
-          <span class="muted card-lessons">${m.total_lessons} lessons</span>
-        </div>
-        <p>${esc(m.description)}</p>
-        <div class="mc-actions">
-          <a class="badge-pill" href="lesson.html?slug=${encodeURIComponent(m.first_lesson_slug)}">${icon('chevronRight')} Start</a>
-        </div>
-      </article>`).join('');
+    try {
+      const catalog = await window.NetForgeApi.apiGet('/catalog');
+      bindLiveLinks(modules, catalog.lessons);
+    } catch (err) {
+      bindLiveLinks(modules, []);
+    }
   }
 
   function initFooter() {
@@ -76,7 +113,7 @@ list.innerHTML = modules.slice(0, 8).map((m, i) => `
       btn.removeAttribute('data-open-auth');
       btn.removeAttribute('data-tab-reg');
     } else {
-      btn.innerHTML = `Sign up — it&rsquo;s free`;
+      btn.innerHTML = `Sign up free`;
       btn.classList.remove('signed-in-pill');
       btn.removeAttribute('aria-disabled');
       btn.setAttribute('data-open-auth', '');
@@ -88,7 +125,7 @@ list.innerHTML = modules.slice(0, 8).map((m, i) => `
     paintStaticIcons();
     initFooter();
 
-    // "Sign up — it's free" shows a checkmark once the user has an account;
+    // "Sign up free" shows a checkmark once the user has an account;
     // while signed out the shared [data-open-auth] handler opens the
     // registration tab of the auth modal.
     document.addEventListener('nf:authchange', updateHeroAuth);
