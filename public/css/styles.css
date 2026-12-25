@@ -438,6 +438,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
   .shell-top-actions { top: 20px; right: 20px; --utility-size: 44px; }
   .nf-search.is-open { width: 264px; }
   .app-content { margin-left: calc(76px + 32px); padding-top: 56px; }
+  body[data-page="index"] .app-content { padding-top: 32px; }
   /* Anchor the hero + quiz near the top of the canvas (clear of top-right controls),
      let the flow diagram serve as the next content cue, and keep the curriculum below the fold.
      Main uses the prototype's 56px vertical rhythm between landing sections. */
