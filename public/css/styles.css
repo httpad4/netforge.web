@@ -990,21 +990,25 @@ body[data-page="index"] #main { display: flex; flex-direction: column; gap: 40px
   .hero-net-links, .hero-net-nodes circle { opacity: .2; }
 }
 
-/* Interactive /26 subnetting quiz preview */
+/* Interactive /26 subnetting quiz preview — fixed height, zero layout shift on answer */
 .nf-quiz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   background: var(--bg-rail);
   color: #ffffff;
   border: 1px solid var(--edge);
   border-radius: var(--radius-panel);
   padding: 28px;
   min-width: 0;
+  min-height: 372px;
 }
 .nf-quiz h2 { font-size: 1.375rem; margin: 0 0 4px; }
 .nf-quiz-prompt { margin: 0 0 8px; line-height: 1.5; }
 .nf-quiz-prompt b { color: var(--accent-green-bright); }
 .nf-quiz input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .nf-quiz label {
-  display: flex; align-items: center;
+  display: flex; align-items: center; width: 100%;
   min-height: 46px; padding: 10px 16px; margin-top: 8px;
   border: 2px solid #3a3a40; border-radius: 10px;
   cursor: pointer; font-weight: 600;
@@ -1013,10 +1017,18 @@ body[data-page="index"] #main { display: flex; flex-direction: column; gap: 40px
 .nf-quiz input:checked + label { border-color: #fbbf24; }
 .nf-quiz .r62:checked + label { border-color: #4ade80; background: #14532d; }
 .nf-quiz input:focus-visible + label { outline: 3px solid #4ade80; outline-offset: 2px; }
-.nf-quiz p.f { display: none; margin: 16px 0 0; line-height: 1.5; font-size: .9rem; }
+/* Both feedback messages share one reserved grid row; visibility toggles without reflow. */
+.nf-quiz p.f {
+  grid-area: 6 / 1;
+  visibility: hidden;
+  opacity: 0;
+  margin: 16px 0 0;
+  line-height: 1.5;
+  font-size: .9rem;
+}
 .nf-quiz .r30:checked ~ .no,
 .nf-quiz .r64:checked ~ .no,
-.nf-quiz .r62:checked ~ .yes { display: block; }
+.nf-quiz .r62:checked ~ .yes { visibility: visible; opacity: 1; }
 
 /* What happens when you open a website? */
 .landing-flow {
