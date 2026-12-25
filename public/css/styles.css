@@ -410,7 +410,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
   .app-content { margin-left: calc(76px + 32px); padding-top: 56px; }
   /* Keep hero + features centered in the initial viewport; curriculum starts below the fold */
   .landing-hero-fold { min-height: calc(100vh - 124px); }
-  .landing-curriculum { margin-top: 48px; }
+  .app-content .landing-curriculum { margin-top: 48px; }
   .shell-auth:not(.rail-auth) { display: none; }
   .rail-auth {
     position: static;
