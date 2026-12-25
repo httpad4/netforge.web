@@ -438,10 +438,11 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
   .shell-top-actions { top: 20px; right: 20px; --utility-size: 44px; }
   .nf-search.is-open { width: 264px; }
   .app-content { margin-left: calc(76px + 32px); padding-top: 56px; }
-  /* Keep hero + quiz centered in the initial viewport; curriculum starts below the fold.
+  /* Anchor the hero + quiz near the top of the canvas (clear of top-right controls),
+     let the flow diagram serve as the next content cue, and keep the curriculum below the fold.
      Main uses the prototype's 56px vertical rhythm between landing sections. */
   body[data-page="index"] #main { gap: 56px; }
-  .landing-hero-fold { min-height: calc(100vh - 124px); }
+  .landing-hero-fold { min-height: calc(100vh - 124px); padding-top: 20px; gap: 56px; }
   .app-content .landing-curriculum { margin-top: 0; }
   .shell-auth:not(.rail-auth) { display: none; }
   .rail-auth {
@@ -923,9 +924,9 @@ tr:last-child td { border-bottom: 0; }
 
 /* ---------- Landing (Home.dc.html) ---------- */
 
-/* Above-the-fold stack: focused hero + /26 quiz; natural height on mobile/tablet */
+/* Above-the-fold stack: focused hero + /26 quiz + next-content cue; natural height on mobile/tablet */
 body[data-page="index"] #main { display: flex; flex-direction: column; gap: 40px; }
-.landing-hero-fold { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.landing-hero-fold { display: flex; flex-direction: column; justify-content: flex-start; gap: 40px; min-width: 0; }
 
 .hero.landing-hero {
   display: grid;
