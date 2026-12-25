@@ -442,7 +442,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
      let the flow diagram serve as the next content cue, and keep the curriculum below the fold.
      Main uses the prototype's 56px vertical rhythm between landing sections. */
   body[data-page="index"] #main { gap: 56px; }
-  .landing-hero-fold { min-height: calc(100vh - 124px); padding-top: 20px; gap: 56px; }
+  .landing-hero-fold { min-height: calc(100vh - 124px); padding-top: 8px; gap: 56px; }
   .app-content .landing-curriculum { margin-top: 0; }
   .shell-auth:not(.rail-auth) { display: none; }
   .rail-auth {
