@@ -13,61 +13,145 @@
 
   <main id="main">
     <div class="landing-hero-fold">
-    <section class="container hero">
-      <div class="hero-bg" aria-hidden="true">
-        <svg class="hero-net" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
-          <path class="hero-net-links"
-            d="M60 70L260 190 520 90 780 120 1120 110 M260 190 360 320 640 250 900 330 1120 110 M180 430 360 320 520 90 M640 250 780 120 M900 330 1040 430 820 470 640 250 M420 300 640 250" />
-          <g class="hero-net-nodes">
-            <circle cx="60" cy="70" r="12" /><circle cx="260" cy="190" r="9" />
-            <circle cx="520" cy="90" r="10" /><circle cx="360" cy="320" r="8" />
-            <circle cx="640" cy="250" r="7" /><circle cx="780" cy="120" r="9" />
-            <circle cx="900" cy="330" r="8" /><circle cx="1120" cy="110" r="12" />
-            <circle cx="1040" cy="430" r="9" /><circle cx="820" cy="470" r="7" />
-            <circle cx="180" cy="430" r="11" /><circle cx="420" cy="300" r="6" />
-          </g>
-        </svg>
-        <span class="hero-f f-wifi float" data-icon="wifi"></span>
-        <span class="hero-f f-globe" data-icon="globe"></span>
-        <span class="hero-f f-link" data-icon="link"></span>
-        <span class="hero-f f-cpu float" data-icon="cpu"></span>
-        <span class="hero-f f-shield" data-icon="shield"></span>
-        <span class="hero-f f-activity" data-icon="activity"></span>
-      </div>
-      <h1>Learn computer networking, at your own pace</h1>
-      <div class="hero-actions">
-        <a class="btn btn-cta-green btn-lg" href="modules.html">Explore modules</a>
-        <button type="button" id="hero-signup" class="btn btn-ghost btn-lg" data-open-auth data-tab-reg="register">Sign up — it&rsquo;s free</button>
-      </div>
-    </section>
-
-    <section class="container grid grid-cards grid-cards-3" aria-label="What NetForge offers">
-      <a class="card module-card feature-link" href="modules.html">
-        <div class="card-head"><span class="card-icon"><span data-icon="layers"></span></span><h3>Self-paced modules</h3></div>
-        <p>Eight structured modules from networking basics to troubleshooting, each with bite-sized lessons.</p>
-        <span class="feature-cta">Explore modules <span class="feature-arrow"></span></span>
-      </a>
-      <a class="card module-card feature-link" href="modules.html">
-        <div class="card-head"><span class="card-icon"><span data-icon="terminal"></span></span><h3>Interactive labs</h3></div>
-        <p>Practice with a subnet calculator, an OSI layer matcher, and a simulated troubleshooting terminal.</p>
-        <span class="feature-cta">Try the labs <span class="feature-arrow"></span></span>
-      </a>
-      <a class="card module-card feature-link" href="dashboard.html">
-        <div class="card-head"><span class="card-icon"><span data-icon="trophy"></span></span><h3>Quizzes &amp; badges</h3></div>
-        <p>Earn badges for milestones, keep a daily streak, and finish the course with a printable certificate.</p>
-        <span class="feature-cta">See your progress <span class="feature-arrow"></span></span>
-      </a>
-    </section>
+      <section class="container hero landing-hero" aria-labelledby="landing-heading">
+        <div class="hero-bg" aria-hidden="true">
+          <svg class="hero-net" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice">
+            <path class="hero-net-links"
+              d="M60 70L260 190 520 90 780 120 1120 110 M260 190 360 320 640 250 900 330 1120 110 M180 430 360 320 520 90 M640 250 780 120 M900 330 1040 430 820 470 640 250 M420 300 640 250" />
+            <g class="hero-net-nodes">
+              <circle cx="60" cy="70" r="12" /><circle cx="260" cy="190" r="9" />
+              <circle cx="520" cy="90" r="10" /><circle cx="360" cy="320" r="8" />
+              <circle cx="640" cy="250" r="7" /><circle cx="780" cy="120" r="9" />
+              <circle cx="900" cy="330" r="8" /><circle cx="1120" cy="110" r="12" />
+              <circle cx="1040" cy="430" r="9" /><circle cx="820" cy="470" r="7" />
+              <circle cx="180" cy="430" r="11" /><circle cx="420" cy="300" r="6" />
+            </g>
+          </svg>
+          <span class="hero-f f-wifi float" data-icon="wifi"></span>
+          <span class="hero-f f-globe" data-icon="globe"></span>
+          <span class="hero-f f-link" data-icon="link"></span>
+          <span class="hero-f f-cpu float" data-icon="cpu"></span>
+          <span class="hero-f f-shield" data-icon="shield"></span>
+          <span class="hero-f f-activity" data-icon="activity"></span>
+        </div>
+        <div class="landing-hero-copy">
+          <h1 id="landing-heading">Learn subnetting, routing and DNS by doing them.</h1>
+          <p class="lead">8 modules and 32 short lessons, at your own pace.</p>
+          <div class="hero-actions">
+            <a class="btn btn-cta-green btn-lg" id="hero-start" href="modules.html">Start Module 1</a>
+            <button type="button" id="hero-signup" class="btn btn-text btn-lg" data-open-auth data-tab-reg="register">Sign up free</button>
+          </div>
+        </div>
+        <div class="nf-quiz" aria-label="Subnetting quiz preview">
+          <h2>Try one now</h2>
+          <p class="nf-quiz-prompt">How many usable host addresses are in a <b>/26</b> subnet?</p>
+          <input type="radio" name="nf-quiz" id="a30" class="r30" />
+          <label for="a30">30 hosts</label>
+          <input type="radio" name="nf-quiz" id="a62" class="r62" />
+          <label for="a62">62 hosts</label>
+          <input type="radio" name="nf-quiz" id="a64" class="r64" />
+          <label for="a64">64 hosts</label>
+          <p class="f no" role="status">Not quite. Count the 6 host bits, then remove the network and broadcast addresses.</p>
+          <p class="f yes" role="status">Correct. 2<sup>6</sup> = 64 addresses, minus the network and broadcast addresses, leaves 62.</p>
+        </div>
+      </section>
     </div>
 
-    <section class="container landing-curriculum">
-      <div class="flex-between">
-        <h2>The curriculum</h2>
+    <section class="container landing-flow" aria-labelledby="flow-title">
+      <div class="landing-section-head">
+        <h2 id="flow-title">What happens when you open a website?</h2>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <span class="flow-circle" data-icon="cpu"></span>
+          <b>Your laptop</b>
+          <span class="muted">Sends a request</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-step">
+          <span class="flow-circle" data-icon="server"></span>
+          <b>Router</b>
+          <span class="muted">Forwards it</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-step">
+          <span class="flow-circle" data-icon="globe"></span>
+          <b>DNS server</b>
+          <span class="muted">Finds the address</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-step">
+          <span class="flow-circle" data-icon="layers"></span>
+          <b>Web server</b>
+          <span class="muted">Sends the page</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container landing-labs" aria-labelledby="labs-title">
+      <h2 id="labs-title">Practice in the labs</h2>
+      <div class="lab-preview-grid">
+        <article class="lab-preview">
+          <h3><span data-icon="cpu"></span> Subnet calculator</h3>
+          <div class="lab-preview-body">
+            <div class="bit-grid" aria-hidden="true">
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              <i class="on"></i><i class="on"></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <code>192.168.1.0/26</code>
+          </div>
+          <a class="lab-preview-link" id="lab-subnet" href="lesson.html?slug=subnet-calculator-lab">Try it <span class="feature-arrow"></span></a>
+        </article>
+        <article class="lab-preview">
+          <h3><span data-icon="layers"></span> OSI matcher</h3>
+          <div class="lab-preview-body osi-stack">
+            <span>7 Application</span>
+            <span>6 Presentation</span>
+            <span>5 Session</span>
+            <span>4 Transport</span>
+            <span class="active">3 Network</span>
+            <span>2 Data link</span>
+            <span>1 Physical</span>
+          </div>
+          <a class="lab-preview-link" id="lab-osi" href="lesson.html?slug=osi-layer-match-lab">Try it <span class="feature-arrow"></span></a>
+        </article>
+        <article class="lab-preview">
+          <h3><span data-icon="terminal"></span> Terminal</h3>
+          <div class="lab-preview-body">
+            <div class="mini-terminal">
+              <div><span>$ ping 10.0.0.1</span></div>
+              <div>reply: time=2 ms</div>
+              <div><span>$ tracert example.test</span></div>
+            </div>
+          </div>
+          <a class="lab-preview-link" id="lab-terminal" href="lesson.html?slug=simulated-terminal-lab">Try it <span class="feature-arrow"></span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="container landing-curriculum" aria-label="The curriculum" aria-labelledby="curriculum-title">
+      <div class="flex-between landing-curriculum-head">
+        <div>
+          <h2 id="curriculum-title">The curriculum</h2>
+          <p class="muted">Your path, in order — start at Module 1 and build up.</p>
+        </div>
         <a class="btn btn-ghost btn-sm" href="modules.html">View all modules <span id="modules-arrow"></span></a>
       </div>
-      <div class="grid grid-cards mt-2" id="curriculum-list" aria-live="polite">
-        <div class="empty-state">Loading curriculum…</div>
-      </div>
+      <ol class="path-list" id="curriculum-list" aria-live="polite">
+        <li class="empty-state">Loading curriculum…</li>
+      </ol>
+    </section>
+
+    <section class="container landing-perks" aria-label="Course milestones">
+      <a class="perk" href="dashboard.html"><span class="perk-icon" data-icon="flame"></span><b>Daily streak</b></a>
+      <a class="perk" href="dashboard.html"><span class="perk-icon" data-icon="award"></span><b>Milestone badges</b></a>
+      <a class="perk" href="certificate.html"><span class="perk-icon" data-icon="printer"></span><b>Printable certificate</b></a>
     </section>
   </main>
 
