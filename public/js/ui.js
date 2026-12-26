@@ -701,6 +701,18 @@
     results.hidden = false;
   }
 
+  function syncSearchToggle() {
+    const wrap = document.getElementById('nf-search');
+    const input = document.getElementById('nf-search-input');
+    const toggle = wrap && wrap.querySelector('[data-search-toggle]');
+    if (!wrap || !input || !toggle) return;
+    const hasQuery = !!input.value.trim();
+    const open = wrap.classList.contains('is-open');
+    const label = !open ? 'Search modules and lessons' : hasQuery ? 'Go to top result' : 'Close search';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
+
   function openSearch() {
     const wrap = document.getElementById('nf-search');
     const input = document.getElementById('nf-search-input');
@@ -710,6 +722,7 @@
     const toggle = wrap.querySelector('[data-search-toggle]');
     if (toggle) toggle.setAttribute('aria-expanded', 'true');
     input.focus();
+    syncSearchToggle();
     loadCatalog().then(() => {
       if (wrap.classList.contains('is-open')) renderSearchResults(input.value);
     });
@@ -729,6 +742,7 @@
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
     if (clearBtn) clearBtn.hidden = true;
     if (results) { results.hidden = true; results.innerHTML = ''; }
+    syncSearchToggle();
   }
 
   function initSearch() {
@@ -749,16 +763,19 @@
       } else {
         openSearch();
       }
+      syncSearchToggle();
     });
     input.addEventListener('input', () => {
       clearBtn.hidden = !input.value;
       renderSearchResults(input.value);
+      syncSearchToggle();
     });
     clearBtn.addEventListener('click', () => {
       input.value = '';
       clearBtn.hidden = true;
       renderSearchResults('');
       input.focus();
+      syncSearchToggle();
     });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
