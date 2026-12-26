@@ -741,8 +741,11 @@
 
     toggle.addEventListener('click', () => {
       if (wrap.classList.contains('is-open')) {
-        if (!input.value.trim()) closeSearch(true);
-        else input.focus();
+        const q = input.value.trim();
+        if (!q) { closeSearch(true); return; }
+        const first = results.querySelector('.nf-search__item');
+        if (first) { markInternalNavigation(); window.location.href = first.getAttribute('href'); return; }
+        input.focus();
       } else {
         openSearch();
       }
